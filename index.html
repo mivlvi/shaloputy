@@ -1,0 +1,448 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/badge.png"><title>Шалопуты! • Игра для компании</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242039;background:radial-gradient(#ded9ee 1px,transparent 1.4px) 0 0/19px 19px,#f6f4ff;font:16px 'Segoe UI',sans-serif;--ink:#242039;--violet:#6544ed}button,input,select{font:inherit;color:inherit;border:2px solid var(--ink);border-radius:13px;background:white;padding:11px 15px;max-width:100%}button,select{cursor:pointer;font-weight:700;touch-action:manipulation}button{box-shadow:0 3px var(--ink);transition:transform .12s}button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.52;transform:none;cursor:default}input{min-width:0;width:100%}input[type=checkbox]{width:20px;height:20px;accent-color:var(--violet)}h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.04em;line-height:1.12}h1{font-size:clamp(28px,4vw,48px)}h2{font-size:25px}p,small{color:#655e78;line-height:1.45}main{width:min(1160px,95%);margin:auto;padding-bottom:50px}header,.row,label,.spread,.pill{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.spread{justify-content:space-between}header{padding:21px 0}.brand{font:bold italic 33px 'Arial Black',sans-serif;letter-spacing:-2px;transform:rotate(-3deg)}.brand span{color:var(--violet)}.logo{background:#ffdf56;border:2px solid;border-radius:14px;transform:rotate(-9deg);width:46px;height:46px;display:grid;place-items:center;box-shadow:2px 3px}.sheet,.mode,.board{padding:22px;border:2px solid var(--ink);border-radius:23px;background:white;box-shadow:3px 4px var(--ink)}.stack,.sheet{display:flex;flex-direction:column;gap:16px;min-width:0}.layout{display:grid;grid-template-columns: minmax(0,1fr) 335px;gap:22px;align-items:start}.center{text-align:center;align-items:center}.narrow{max-width:480px;margin:3vh auto}.primary{background:var(--violet);color:white;font-size:19px;padding:14px 20px}.yellow{background:#ffdf56}.wide{width:100%}.ghost,.chip{font-size:14px;padding:7px 12px;box-shadow:none}.chip,.pill{background:#efebff;border-radius:22px;font-weight:700}.pill{padding:7px 13px}.pill i{font-style:normal;font-size:23px}.pill button{padding:0 4px;border:none;background:none;box-shadow:none}.muted{opacity:.48}.modes,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mode{padding:15px;text-align:left;display:flex;gap:12px;align-items:center;box-shadow:none;position:relative;border-color:transparent}.mode b{font-size:20px;display:block}.mode small{font-weight:600;color:#38324c}.mode.on{border-color:var(--ink);box-shadow:2px 3px var(--ink)}.mode.on:after{content:'✓';position:absolute;top:7px;right:9px;background:var(--ink);color:white;border-radius:50%;width:22px;text-align:center}.icon{font-size:38px;transform:rotate(-9deg)}.options{display:flex;flex-wrap:wrap;gap:13px 22px}.options label{font-weight:600;font-size:15px;gap:6px}select{padding:7px}.qr{width:min(210px,100%);image-rendering:pixelated}.faces{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}.faces button{padding:3px;font-size:28px;border-color:transparent;box-shadow:none}.faces .on,.active{background:#ffdf56;border-color:var(--ink)!important}.badge{background:#242039;color:white;padding:8px 14px;border-radius:20px;font-weight:700}.time{font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}.board{display:block;width:100%;padding:0;touch-action:none;cursor:crosshair;border-radius:14px}.art{display:block;max-height:58vh;object-fit:contain;max-width:100%;margin:auto;border-radius:12px}.studio{max-width:850px;margin:auto}.swatch{width:30px;height:30px;border-radius:50%;padding:0;box-shadow:none;border:1px solid #28243a45}.swatch.selected{outline:3px solid var(--ink);outline-offset:2px}.tool{padding:5px 10px;box-shadow:none}.leaf{overflow-wrap:anywhere;gap:10px;padding:16px}.leaf .art{max-height:42vh}.rank{font-size:21px;border-bottom:1px solid #ece8ff;padding:12px}.rank:first-child{background:#ffed9c;border-radius:14px}.hero{background:#d8ceff}.hide,[hidden]{display:none!important}#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#29243c;color:white;border-radius:16px;padding:13px 18px;z-index:5;min-width:240px;text-align:center}#toast:empty{display:none}#prior{display:flex;gap:10px;overflow:auto;align-items:center}#prior img{max-height:130px;border:1px solid #ddd;border-radius:10px}#prior b{min-width:150px;overflow-wrap:anywhere}.feed{overflow-wrap:anywhere}progress{width:100%;accent-color:var(--violet)}.caption{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#63578d}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header{padding:14px 0}.brand{font-size:25px}.logo{width:37px;height:37px}.sheet{padding:15px;gap:12px}.mode{padding:10px;display:block}.icon{font-size:28px}.row{gap:8px}.swatch{width:26px;height:26px}.faces button{font-size:24px}.narrow{margin:0 auto}.studio{gap:12px}.studio h2{font-size:21px}.studio .sheet{padding:10px}.art{max-height:40vh}}
+.cinema{background:#242039;color:white;border-radius:20px;padding:15px;text-align:center;overflow-wrap:anywhere}.cinema small{color:#d5ceff}.cinema h2{color:#ffdc5d;margin:8px}.cinema section{padding:15px 2px;animation:lift .6s ease-out}@keyframes lift{from{transform:translateY(25px);opacity:0}to{transform:none;opacity:1}}details summary{font-weight:bold;cursor:pointer}.fame{padding:8px 0;border-bottom:1px solid #eee}
+.answer{padding:18px;font-size:18px;background:#efeaff;white-space:normal;overflow-wrap:anywhere}.answer:disabled{opacity:1}.answer:nth-child(2){background:#ffde99}.answer:nth-child(3){background:#a5eddc}.answer:nth-child(4){background:#ffc4d8}.mode{padding:11px}.leaf h2{line-height:1.28}@media(min-width:1000px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))}.icon{font-size:30px}.mode b{font-size:18px}.mode.on:after{top:3px;right:4px}}@media(max-width:500px){.brand{font-size:22px}.answer{padding:12px}.mode b{font-size:16px}}
+.themes button{font-size:14px;padding:8px 11px}.themes button.active{background:#6544ed;color:white}.themes select{font-size:14px}.themes button:nth-child(2):before{content:'★ ';color:#f18a14}
+.leaf .sentence{font-size:clamp(23px,3vw,36px);line-height:1.45;letter-spacing:-.02em}.sentence mark{background:#ffdf72;color:inherit;padding:1px 5px;border-radius:6px;box-decoration-break:clone}.proof{padding:16px;background:#d3f8df;border-radius:14px}.proof p{color:#193931;margin-bottom:8px}.proof a{font-size:14px;color:#245645}.spoof{padding:13px;border-radius:12px;background:#f3f0ff}.verdict{display:grid;grid-template-columns:1fr 1fr;gap:12px}.verdict button{font-size:18px;padding:20px 6px}
+.mascot{width:63px;height:63px;transform:rotate(-8deg);filter:drop-shadow(0 3px 0 #fff)}.modes{max-height:300px;overflow:auto;padding:3px 6px 6px 2px;scrollbar-color:#ad9ae4 #f3efff}.mode{min-height:77px;gap:8px}.mode b{line-height:1.04}.mode.on{outline:2px solid #fff}.mode.on:after{font-size:13px;width:17px}.mode small{font-size:12px}.stageheading{background:linear-gradient(115deg,var(--wash),white 135%)}.stageheading p{color:#393050}.secret{background:#fffc;border:2px dashed #463e60;border-radius:16px;padding:13px}.work{height:100%;justify-content:space-between}.poster{text-align:center;background:linear-gradient(135deg,#4724ba,#f45283);border-radius:16px;padding:14px;color:white;font-size:clamp(18px,2.4vw,27px);text-shadow:1px 2px 0 #211d37;overflow:hidden}.scenePic{position:relative;display:flex;align-items:end;justify-content:center;padding:12px 0}.scenePic img{width:42%;max-width:160px;transform:rotate(-13deg)}.scenePic i,.scenePic strong{font-size:clamp(45px,6vw,92px);font-style:normal}.scenePic i{transform:translateY(-28%) rotate(18deg);position:absolute;top:15%}.scenePic strong{transform:rotate(15deg)}.jersey{clip-path:polygon(25% 1%,39% 0%,43% 8%,57% 8%,61% 0%,75% 1%,100% 20%,87% 43%,77% 36%,77% 99%,23% 99%,23% 36%,13% 43%,0% 20%);padding:17% 24% 14%;text-align:center;min-height:210px;font-size:18px}.jersey img{width:100%;mix-blend-mode:multiply}.musiccard{background:#fff1b1}textarea{font:inherit;width:100%;padding:10px;border-radius:12px;resize:vertical}.eventpick:disabled{opacity:.52}#task,.mascot{animation:arrival .32s ease-out}.rank:first-child{animation:arrival .5s ease-out}.scenePic i{animation:bounce 2s infinite ease-in-out alternate}@keyframes arrival{from{opacity:.2;transform:translateY(12px)}}@keyframes bounce{to{transform:translateY(-8%) rotate(-10deg)}}@media(max-width:700px){.mascot{width:44px;height:44px}.modes{max-height:330px}.mode{min-height:95px}.mode b{font-size:15px}.brand{font-size:23px}header{gap:6px}.work .art{max-width:100%}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.reaction{background-image:url('/stickers.webp');background-size:300% 300%;aspect-ratio:1;width:min(100%,300px);border-radius:11px;margin:9px auto}.poster{background:#242039;padding:12px;font-size:clamp(17px,2vw,24px)}.mode{position:relative}.work .art{max-height:34vh}.rank{overflow-wrap:anywhere}#soundbar button{font-size:13px}#status{max-width:100%;overflow-wrap:anywhere}.modes{scrollbar-gutter:stable}.modes .mode b{overflow-wrap:anywhere}.stageheading .secret small{display:block;margin-bottom:6px}
+
+.dreamGrid,.fight{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;position:relative}
+@media(min-width:770px){.dreamGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dreamGrid.solo{display:block;width:min(42vw,250px);margin:auto}
+.dreamTile,.ring{background:#211b43;color:white;border:3px solid #19132d;border-radius:20px;padding:8px;overflow-wrap:anywhere;text-align:center}
+.dreamTile.golden{background:#ffdf61;color:#251848}
+.dreamTile small{color:inherit;display:block}
+.ring button,.dreamTile button,.dreamZoom button{color:#211b43}.ring button.primary{color:white}.tug,.fight{width:100%}.dreamTile button,.corner button{width:100%;font-size:clamp(12px,3vw,17px);padding:9px 2px}
+.vision{display:block;aspect-ratio:1;background-size:400% 400%;border-radius:12px}
+.dreamTile .magnify{padding:0;position:relative;box-shadow:none;border:0;margin-bottom:8px}
+.magnify b{position:absolute;bottom:5px;right:5px;color:white;background:#211b43;border-radius:30px;padding:4px 8px}
+.dreamZoom{width:min(94vw,78vh);background:#211b43;border:0;border-radius:18px;text-align:center}
+.dreamZoom::backdrop{background:#151226dc}
+.ring{overflow:hidden;align-items:stretch;background:radial-gradient(ellipse at center,#6745ae,#211b43 72%);padding:clamp(8px,2vw,24px)}
+.corner{display:flex;flex-direction:column;justify-content:end;gap:7px;background:#d52b58;border-radius:16px;padding:8px;animation:charge .55s ease-out}
+.corner:nth-child(2){background:#245ede;--entry:50%}
+@keyframes charge{from{transform:translateX(var(--entry,-50%)) rotate(5deg)}70%{transform:scale(1.07)}}
+.corner h2{font-size:clamp(14px,3vw,26px);margin:auto}
+.corner strong{font-size:32px}
+.corner.victor{outline:5px solid gold;box-shadow:0 0 32px gold}
+.fight em{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);font:bold italic clamp(20px,4vw,48px) Arial;color:#ffdf61;background:#211b43;border-radius:50%;padding:.32em}
+.tug{background:#4387ff;border:3px solid white;border-radius:20px;overflow:hidden}
+#redZone{background:#ff345b;width:50%;height:18px;transition:width .25s;border-right:3px solid white}
+.chapters{display:flex;flex-direction:column;align-items:stretch;gap:6px;border-radius:14px;padding:12px;background:#eeeaff;min-width:0}.chapters select,#director{width:100%;min-width:0;font:inherit}.chapters select{font-weight:700}
+</style>
+<style>
+#inviteCard{color:var(--ink);width:min(390px,94vw);max-height:94dvh;padding:16px;border:3px solid var(--ink);border-radius:24px;box-shadow:5px 6px var(--ink);background:#f7f5ff;text-align:center}
+#inviteCard::backdrop{background:#16102bc4}
+#inviteCard .stack{gap:12px}
+#inviteCard h2{margin:0}
+#inviteCard img{width:min(100%,36dvh);aspect-ratio:1;align-self:center;image-rendering:pixelated;border-radius:12px;background:white}
+#inviteCard .row>*{flex:1}
+#inviteCard input{text-align:center;font-size:16px;user-select:all;padding:8px}
+#inviteCard a{color:#46329e;font-weight:bold;padding:6px}
+#portalButton{background:#ffdf56;display:flex;align-items:center;gap:7px;padding:8px 11px;font-size:14px;min-height:42px}
+</style>
+<dialog id="inviteCard" aria-labelledby="inviteTitle"><div class="stack">
+<div class="spread"><h2 id="inviteTitle">Пригласить в игру</h2><button aria-label="Закрыть" onclick="$('inviteCard').close()">✕</button></div>
+<span>Подключитесь к той же сети Wi-Fi и наведите камеру на код</span>
+<img id="guestCode" alt="QR-код для входа в Шалопуты">
+<input readonly aria-label="Ссылка на игру" id="guestLink" onclick="this.select()">
+<div class="row"><button id="copyGuest" onclick="copyPortal()">Копировать ссылку</button><button class="yellow" id="sendGuest" onclick="sendPortal()">Поделиться</button></div>
+<a id="saveGuest" download="Шалопуты-QR.png">Сохранить QR-код</a>
+<small role="status" id="portalTip"></small>
+</div></dialog>
+<main><header><div class="row"><img class="mascot" alt="" src="/badge.png"><div class="brand">Шалопуты<span>!</span></div></div><div id="status" class="row"></div></header><div id="root" class="stack">Подключаемся…</div></main><div id="toast"></div>
+<script src="/avatars.js"></script><script>
+const $=id=>document.getElementById(id),root=$('root'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+
+const types={phone:['☎️','Телефон',3,'#c9bbff','Выберите слово и нарисуйте его. На догадки нет таймера. Ждём ответа каждого. Для каждой цепочки сначала сравните слова, затем выберите лучший рисунок. Точное совпадение засчитывается сразу.'],comic:['💥','Комиксы',2,'#ffda88','Придумайте завязку, затем продолжайте истории друзей. На фестивале купите выпуск, который понравился больше всего.'],stage:['🎤','Сцена',2,'#ffb9cf','Один рисует, остальные угадывают наперегонки. Каждый побывает художником. За верный ответ художник получает 30 очков.'],bot:['🤖','Робот',1,'#92ead3','Нарисуйте предмет для робота Кляксы. За первое, второе или третье совпадение вы получите 100, 60 или 30 очков.']}
+Object.assign(types,{
+ quiz:['🎯','Квиз',1,'#a8defa','Выберите тему или сыграйте микс. Верный ответ приносит 100 очков и до 50 за скорость. Можно отвечать текстом или выбрать один из четырёх вариантов.'],
+ smart:['🧠','Умники',2,'#fec3a3','Три тура с голосованием за тему. Очки удваиваются во втором туре и утраиваются в третьем. В финале сделайте ставку и напишите ответ.'],
+ bluff:['🎭','Выдумщики',2,'#bde998','Заполните пропуск в нелепой истории. Затем решите, где правда, а где выдумка. За каждого, кто поверит вам, +50.']
+})
+const mental=id=>['quiz','smart','bluff'].includes(id)
+function brainRules(r,pick){
+ if(r.mode==='bluff'){
+  let mix='Полный абсурд',decks=state.oddThemes,full=r.topic===mix,short=decks.includes(r.topic),legacy=!short&&!full
+  let available=(full?decks:short?[r.topic]:r.topic==='Поп-микс'?state.popular:r.topic==='Все темы'?state.bluffTopics:[r.topic]).reduce((acc,t)=>acc+state.counts[t],0)
+  return `<div class="options">${pick('write','На выдумку',[10,15,20,30,45,60])}${pick('count','Историй',short?[3,5,7,10]:[3,5,7,10,15,20])}</div>
+  <div class="spread"><b>Правда или ложь?</b><small>В подборке · ${available}</small></div>
+  <div class="row themes">${[mix,...decks].map(t=>`<button class="ghost ${r.topic===t?'active':''}" onclick="adjust('topic','${t}')">${t}</button>`).join('')}</div>
+  <label>Старый формат<select onchange="adjust('topic',this.value)"><option disabled ${!legacy?'selected':''}>Вопросы квиза</option>${['Все темы','Поп-микс',...state.bluffTopics].map(t=>`<option ${t===r.topic?'selected':''}>${t}</option>`).join('')}</select></label>
+  <small>${legacy?'Один выбор из списка. За верный ответ +100.':'Узнайте настоящую историю и получите 100 очков. Каждая принятая за правду ложь или пропуск снимает 50 из этой сотни. Бонус за блеф сохраняется.'}</small>`
+ }
+ let themes=r.mode==='quiz'&&state.packs.quiz?.length?['Свои вопросы',...state.themes]:state.themes
+ let pop=state.popular,other=themes.filter(t=>!pop.includes(t)),smart=r.mode==='smart'
+ let active=r.topic==='Поп-микс'?pop:themes.includes(r.topic)?[r.topic]:themes
+ let chips=['Все темы','Поп-микс',...(smart?[]:pop)].map(t=>`<button class="ghost ${r.topic===t?'active':''}" aria-pressed="${r.topic===t}" onclick="adjust('topic','${t}')">${t}</button>`).join('')
+ let catalog=smart?'':`<select aria-label="Остальные темы" onchange="adjust('topic',this.value)"><option value="" disabled ${!other.includes(r.topic)?'selected':''}>Другие темы</option>${other.map(t=>`<option ${t===r.topic?'selected':''}>${t}</option>`).join('')}</select>`
+ const chapters=r.mode==='quiz'?state.subtopics[r.topic]:null
+ const splitter=chapters?`<label class="chapters">Подтема · ${esc(r.topic)}<select id="subtopic" onchange="adjust('subtopic',this.value)"><option value="">Все · ${state.counts[r.topic]}</option>${Object.entries(chapters).map(([name,size])=>`<option value="${esc(name)}" ${r.subtopic===name?'selected':''}>${esc(name)} · ${size}</option>`).join('')}</select></label>`:''
+ let total=chapters?.[r.subtopic]??active.reduce((count,t)=>count+(t==='Свои вопросы'?(r.topic===t?state.packs.quiz.length:0):state.counts[t]),0)
+ return `<div class="options">${pick('write','На ответ',[10,15,20,30,45,60])}
+ ${r.mode==='smart'?pick('heat','Вопросов за тур',[1,2,3,4,5]):pick('count','Вопросов',r.topic==='Свои вопросы'||r.subtopic||![3,5,7,10,15,20,25,30].includes(r.count)?Array.from({length:Math.min(30,total)},(_,i)=>i+1):[3,5,7,10,15,20,25,30])}
+ ${r.mode==='quiz'?`<label><input type="checkbox" ${r.typed?'checked':''} onchange="adjust('typed',this.checked)">Писать ответы</label>`:''}</div>
+ <div class="spread"><b>${smart?'Темы для голосования':'Темы'}</b><small>Вопросов в подборке · ${total}</small></div>
+ <div class="row themes">${chips}${catalog}</div>${splitter}
+ ${r.topic==='Поп-микс'?'<small>Мемы, кино, игры и ещё семь популярных тем. '+(smart?'Выбирайте тему перед каждым туром.':'Темы идут в случайном порядке без повторов внутри десятки.')+'</small>':''}`
+}
+function storyPanel(s){
+ let writing=s.phase==='gap',reveal=s.phase==='unmask',judging=s.phase==='judge'
+ let part=s.prompt.split('___'),fill=reveal?s.correct:(writing?s.draft?.line:s.idea)
+ let story=`<article class="sheet studio wide leaf"><div class="spread"><b class="chip">🎭 ${esc(s.subject)}</b><b>${writing?'Придумайте пропуск':reveal?'Как было на самом деле':s.host||s.done?'Проверка версий':'Версия '+(s.cursor+1)+' из '+s.count}</b></div><h2 class="sentence">${esc(part[0])}<mark>${esc(fill)||'________'}</mark>${esc(part[1])}</h2>`
+ if(reveal){
+  return story+`<div class="proof"><p>${esc(s.why)}</p><a target="_blank" rel="noopener noreferrer" href="${esc(s.source)}">Проверить источник ↗</a></div>
+  <h2>Кто кого обманул</h2>
+  ${s.tricks.map(t=>`<div class="spoof"><div class="spread"><b>«${esc(t.text)}»</b><small>${t.by.map(esc).join(' и ')||'Версия игры'}</small></div><p>${t.caught.length?'Поверили · '+t.caught.map(esc).join(', '):'Никто не поверил'}</p></div>`).join('')}
+  <h2>Очки за раунд</h2>
+  ${s.results.map(p=>`<div class="spread"><div><b>${esc(p.who)}</b><p>За ответы +${p.logic} · За блеф +${p.bluff}</p></div><b class="pill">+${p.gain}</b></div>`).join('')}
+  ${onward(s.turn===s.limit?'Итоги':'Следующая история')}</article>`
+ }
+ if(s.host){
+  story+=judging?'<p>На телефонах у каждого свой порядок версий. Свою выдумку вы не увидите.</p><progress id="checked"></progress><b id="checkCount"></b>':'<p>Заполните пропуск на телефоне. Придумайте такую нелепость, в которую поверят друзья.</p>'
+  return story+onward('Завершить этап')+'</article>'
+ }
+ if(s.done)return story+'<b>Готово ✓ Ждём остальных</b></article>'
+ if(writing)return story+`<p>Впишите выдумку в нужном падеже. Чем короче, тем убедительнее.</p><form class="stack" onsubmit="event.preventDefault();submitTask(true)"><input id="line" value="${esc(s.draft?.line)}" maxlength="46" placeholder="Слово или фраза до 7 слов" required autocomplete="off" oninput="stale=true;document.querySelector(&quot;.sentence mark&quot;).textContent=this.value||&quot;________&quot;"><button class="primary">Отправить выдумку</button></form></article>`
+ return story+`<h2>Правда или ложь?</h2><div class="verdict"><button style="background:#94efcd" onclick="decide(this,${s.cursor},true)">✓ Правда</button><button style="background:#ffb6c8" onclick="decide(this,${s.cursor},false)">✕ Ложь</button></div><p>Правдивая версия одна. Оцените каждое утверждение. Изменить ответ нельзя.</p></article>`
+}
+async function decide(el,cursor,believe){
+ let keys=el.parentElement.querySelectorAll('button')
+ keys.forEach(btn=>btn.disabled=true)
+ await send('submit',{cursor,believe})
+ keys.forEach(btn=>btn.disabled=false)
+}
+
+function challenge(s){
+ if(['gap','judge','unmask'].includes(s.phase))return storyPanel(s)
+ let stake=s.phase==='stake',topic=s.phase==='topic',made=s.phase==='invent',find=s.phase==='detect',review=s.phase==='explain'
+ let options=stake?[0,25,50,100]:s.menu
+ let header=topic?'Выберите тему тура':stake?'Ваша ставка на финал':made?'Придумайте ложный ответ':find?'Где правда?':review?'Разбор ответов':'Вопрос на скорость'
+ let ribbon=s.room.mode==='smart'?(s.final?'Финал':('Тур '+s.heat+' · ×'+s.heat)):''
+ let panel=`<div class="spread"><b class="chip">${ribbon} ${esc(s.subject)}</b><b>${header}</b></div>
+ ${stake?'<p>Верный ответ приносит ставку и очки за скорость. Ошибка или пропуск забирают ставку. Выберите долю своих очков.</p>':''}
+ ${s.prompt?`<h2>${esc(s.question||s.prompt)}</h2>`:''}`
+ if(review){
+ panel+=`<div class="sheet center" style="background:#b4f2dc"><small>Правильный ответ</small><h2>${esc(s.correct)}</h2></div>
+ ${s.authors.map(a=>`<div>🎭 «${esc(a.text)}» — ${a.by.map(esc).join(', ')}</div>`).join('')}
+ ${s.results.map(entry=>`<div class="spread rank"><div><b>${entry.hit?'✅':'○'} ${esc(entry.who)}</b><p>${esc(entry.reply)||'Пропуск'}</p></div><b>${entry.gain>0?'+':''}${entry.gain}</b></div>`).join('')}
+ ${onward(s.turn===s.limit?'Итоги':'Дальше')}`
+ }else{
+ if(s.done)panel+='<h2>Принято ✓</h2>'
+ else if(options.length)panel+='<div class="grid">'+options.map((entry,i)=>`<button class="answer" ${s.host||s.blocked?.includes(i)?'disabled':''} onclick="send('submit',{vote:${stake?entry:i}})">${esc(entry)}${stake?'%':''}${s.blocked?.includes(i)?' · ваш ответ':''}</button>`).join('')+'</div>'
+ else if(!s.host)panel+=(made?'<p>Не выдайте правду. Сделайте выдумку убедительной!</p>':'<small>Ответьте на русском или английском, если вопрос не требует конкретного языка или записи.</small>')+field(made?'Ваша выдумка':'Ваш ответ','Отправить')
+ if(s.host)panel+=onward('Завершить этап')
+ }
+ return '<div class="sheet studio wide leaf">'+panel+'</div>'
+}
+function resultLabel(v){
+ return v.exact?'✓ Угадано точно':v.yes===v.no?'Поровну':v.yes>v.no?'Смысл сохранился':'Смысл изменился'
+}
+function chain(s){
+ let number='Цепочка '+s.turn+' из '+s.limit
+ if(s.phase!=='prize'){
+  let pair=s.words.map((p,i)=>`<div class="sheet leaf center" style="background:${i?'#ffde99':'#dfd7ff'}"><div class="caption">${i?'Стало':'Было'} · ${esc(p.who)}</div><h1>${esc(p.line)}</h1></div>`).join('')
+  let controls=s.host?`<p>Голосуйте на телефонах. Затем откроются рисунки этой цепочки.</p><button id="skip" hidden onclick="send('next')">Продолжить без отключившихся</button>`:`<div class="grid wide"><button class="match ${s.vote===true?'yellow':''}" onclick="send('submit',{match:true})">Да, совпало</button><button class="match ${s.vote===false?'yellow':''}" onclick="send('submit',{match:false})">Нет, изменилось</button></div>${s.vote!=null?'<b>Голос принят ✓</b>':''}`
+  return `<div class="stack studio wide"><b class="caption">${number} · 1/2 · Слова</b><div class="grid">${pair}</div><div class="sheet center">${s.phase==='exact'?'<h2>✓ Угадано точно!</h2><p>Переходим к рисункам</p>':`<h2>Смысл совпал?</h2>${controls}<span id="votes"></span>`}</div></div>`
+ }
+ let pics=s.pages,v=s.verdict
+ let hint=pics.length?'Кубок можно отдать и себе. Через 15 секунд игра случайно раздаст оставшиеся кубки.':'Нет рисунков для награждения.'
+ return `<div class="spread"><b class="caption">${number} · 2/2 · Рисунки</b><span class="chip">${resultLabel(v)}${v.exact?'':' · Да '+v.yes+' / Нет '+v.no}</span></div>
+ <div class="sheet"><div class="spread"><h2>Чей рисунок лучше?</h2><span id="votes"></span><button class="ghost" onclick="send('album')">↓ Альбом PNG</button>${s.host?`<button id="nextChain" class="primary" disabled onclick="send('next')">${s.turn===s.limit?'Итоги':'Следующее слово'} →</button>`:''}</div><p>${hint}</p></div>
+ <div class="grid">${pics.map((p,n)=>`<div class="sheet leaf"><div class="spread"><b>${n+1}. ${esc(p.who)}</b><span>🏆 <b data-stars="${p.index}"></b></span></div><img class="art" src="${p.pic}">
+ ${!s.host?`<button class="${s.vote===p.index?'yellow':''}" onclick="send('submit',{vote:${p.index}})">${s.vote===p.index?'✓ Выбрано':'Вручить кубок'}</button>`:''}</div>`).join('')}</div>`
+}
+const host=location.hash.slice(1),key=localStorage.risoKey||(localStorage.risoKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''))
+let state={},last='',face=localStorage.risoFace==null?Math.floor(Math.random()*faces.length):Math.abs(parseInt(localStorage.risoFace)||0)%faces.length,queue=Promise.resolve(),warn,slot=0,paint=null,stale=false,work=false
+function note(msg){$('toast').textContent=msg;clearTimeout(warn);warn=setTimeout(()=>$('toast').textContent='',3200)}
+function send(action='',extra={}){
+ let packet={host,key,action,stamp:state.stamp,shown:state.pages?.length,panel:!!state.panel,restore:!last,...extra}
+ queue=queue.then(async()=>{
+ let response=await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(packet),signal:AbortSignal.timeout(9000)})
+ if(!response.ok)throw Error(response.status)
+ let fresh=await response.json()
+ if(fresh.error)return note(fresh.error)
+ if(fresh.album)return save(fresh.album)
+ if(fresh.panel===null)fresh.panel=state.panel
+ if(fresh.pages===null)fresh.pages=state.pages
+ if(fresh.prior===null)fresh.prior=state.prior
+ if(action==='join'&&fresh.me){localStorage.risoName=fresh.me;localStorage.risoFace=face}
+ state=fresh;render()
+ }).catch(e=>{console.error(e);note('Проверяем соединение…')})
+ return queue
+}
+async function pulse(){if(!work){work=true;await (stale&&!state.done?submitTask(false):send());work=false}setTimeout(pulse,state.serpent?95:state.rush?75:state.duel||state.panel?.names?300:state.phase==='live'?480:1050)}
+function roster(){
+ return state.players.map(p=>'<div class="pill '+(p.offline?'muted':'')+'"><i>'+faces[p.face]+'</i>'+esc(p.name)+(p.name===state.director?' 👑':'')+(p.offline?' 💤':p.ready?' ✓':'')+(state.phase==='lobby'?(state.host?'<button title="Убрать" onclick="send(\'kick\',{name:state.players['+state.players.indexOf(p)+'].name})">×</button>':''):' · '+p.points)+'</div>').join('')||'<p>Ждём первых игроков…</p>'
+}
+let shareShot
+function inviteGuests(){
+ const {url,image}=state.invite
+ shareShot=null
+ $('guestLink').value=url
+ $('guestCode').src=$('saveGuest').href=image
+ $('portalTip').textContent='Можно удержать QR-код, чтобы отправить картинку.'
+ $('sendGuest').hidden=!navigator.share
+ $('inviteCard').showModal()
+ if(navigator.share&&navigator.canShare&&window.File){
+  fetch(image).then(reply=>reply.ok?reply.blob():null).then(blob=>{
+   if(!blob||blob.type!=='image/png')return
+   const card=new File([blob],'Шалопуты-QR.png',{type:'image/png'})
+   if(navigator.canShare({files:[card]}))shareShot=card
+  }).catch(()=>{})
+ }
+}
+async function sendPortal(){
+ const parcel={title:'Шалопуты',text:'Заходи в «Шалопуты» по нашей сети Wi-Fi!',url:$('guestLink').value}
+ if(shareShot&&navigator.canShare({...parcel,files:[shareShot]}))parcel.files=[shareShot]
+ try{await navigator.share(parcel)}
+ catch(issue){if(issue.name!=='AbortError')$('portalTip').textContent='Сохраните код и отправьте его из галереи или скопируйте ссылку.'}
+}
+async function copyPortal(){
+ const field=$('guestLink')
+ let copied=false
+ try{await navigator.clipboard.writeText(field.value);copied=true}
+ catch{
+  field.focus();field.select();field.setSelectionRange(0,field.value.length)
+  try{copied=document.execCommand('copy')}catch{}
+ }
+ $('portalTip').textContent=copied?'Ссылка скопирована!':'Выделите ссылку и выберите «Скопировать».'
+}
+function guest(){
+ root.innerHTML=`<form class="sheet narrow center" onsubmit="event.preventDefault();join()"><h1>Кто играет?</h1><input id="name" maxlength="18" placeholder="Ваше имя" required value="${esc(localStorage.risoName)}">${dressingRoom()}<button class="primary wide">Войти в игру</button><p id="count"></p></form>`
+}
+function join(){send('join',{name:$('name').value,face,previousName:localStorage.risoName||''})}
+function adjust(prop,val){if(prop==="topic"||prop==="mode")state.room.subtopic="";if(prop==="mode")state.room.topic=val==="bluff"?"Полный абсурд":"Все темы";state.room[prop]=val;send('settings',{room:{...state.room}})}
+function honors(s){
+ if(!s.host)return ''
+ return `<details class="sheet" open><summary>🏆 Зал славы</summary>${!s.saved?'<p>База недоступна, итоги не сохранены</p>':''}${s.chart.map(p=>`<div class="spread fame"><b>${faces[p.face]} ${esc(p.name)}</b><span>${p.wins} 🏆 / ${p.games} игр</span></div>`).join('')||'<p>Здесь появятся первые победители</p>'}<small>Победы по профилю браузера за все партии</small></details>`
+}
+function reel(s){
+ if(!s.credits.length)return ''
+ let frame=s.credits[Math.floor((Date.now()-opening)/4200)%s.credits.length]
+ return `<section><b>${frame.title}</b><h2>${esc(frame.names)}</h2><small>${frame.detail}</small></section>`
+}
+let opening=0
+setInterval(()=>{if($('reel'))$('reel').innerHTML=reel(state)},4200)
+function lobby(){
+ let r=state.room,[ico,title,min,color,desc]=types[r.mode],timing=(prop,title,list)=>`<label>${title}<select onchange="adjust('${prop}',+this.value)">${list.map(v=>`<option value="${v}" ${r[prop]===v?'selected':''}>${v}${['rounds','count','heat'].includes(prop)?'':' с'}</option>`).join('')}</select></label>`
+ let players='<div class="sheet"><div class="spread"><h2>Игроки</h2><b id="count"></b></div><div class="row" id="players"></div></div>'
+ if(!state.host&&!state.remote){root.innerHTML=`<div class="stack narrow"><div class="sheet center" style="background:${color}"><h1>${ico} ${title}</h1><p>${desc}</p><b>Ведущий скоро начнёт игру</b></div>${players}<button onclick="send('leave')">Сменить имя или аватар</button></div>`;return}
+ root.innerHTML=`<div class="layout"><div class="stack"><div class="sheet"><div class="spread"><h2>Во что играем?</h2><button class="yellow ghost" onclick="lane='Все';headCount='any';adjust('mode','party')">🏆 Собрать турнир</button></div>${filters()}<div class="modes">${Object.entries(types).map(([id,[icon,label,n,shade]])=>`<button data-game="${id}" class="mode ${id===r.mode?'on':''}" style="background:${shade}" onclick="adjust('mode','${id}')"><span class="icon">${icon}</span><div><b>${label}</b><small>${duets.includes(id)?'2–4 игрока':n+'–16 игроков'}</small></div></button>`).join('')}</div></div>
+ <div class="sheet center" id="pickHint" hidden>Выберите игру из списка выше</div><div class="sheet" id="modeSetup"><div class="spread"><h2>${ico} ${title}</h2><label><input type="checkbox" ${r.automatic?'checked':''} onchange="adjust('automatic',this.checked)">Автопереход</label></div><p>${desc}</p>${flavourUI(r)}${games[r.mode]||r.mode==='party'?configureExtras(r,timing):mental(r.mode)?brainRules(r,timing):`<div class="options">${timing('art','Рисунок',[20,30,45,60,75,90,120,180])}${r.mode==='phone'?'':r.mode==='comic'?timing('write','Текст',[10,15,20,30,45,60]):timing('rounds',r.mode==='stage'?'Кругов':'Раундов',[1,2,3,4,5,6,8,10])}</div><div class="options">${Object.entries({...(r.mode==='phone'||r.mode==='stage'?{hard:'Сложные слова',custom:'Свои слова'}:{}),fade:'Невидимые чернила',finite:'Лимит краски',pen:'Без ластика'}).map(([id,label])=>`<label><input type="checkbox" ${r[id]?'checked':''} onchange="adjust('${id}',this.checked)">${label}</label>`).join('')}</div>`}<button id="start" class="primary" onclick="send('start',{room:state.room})"></button></div>${r.mode==='bot'?'<small>Клякса обучен на 30 категориях Google Quick, Draw! Dataset · CC BY 4.0 · локальная модель</small>':''}</div>
+ ${state.remote?`<div class="stack">${players}<button class="ghost" onclick="send('leave')">Выйти из лобби</button></div>`:`<div class="stack"><div class="sheet center"><h2>Вход с телефона</h2><p>Подключитесь к той же сети Wi-Fi и наведите камеру</p><img id="qr" class="qr"><b id="link"></b>${state.urls.length>1?'<button class="ghost" onclick="slot=(slot+1)%state.urls.length;address()">Другой адрес ↻</button>':''}</div>${players}<div class="sheet"><label>Администратор с телефона<select id="director" onchange="send('director',{name:this.value||null})"></select></label><small>Выбранный игрок сможет настраивать игры, запускать их и возвращаться в лобби.</small></div>${library()}${honors(state)}</div>`}</div>`
+ if(state.host){address();readPack()}
+ filterShelf(lane)
+ document.querySelector('.mode.on:not([hidden])')?.scrollIntoView({block:'nearest'})
+}
+function address(){$('qr').src='/qr/'+slot;$('link').textContent=state.urls[slot]}
+function render(){
+ hushClip(state)
+ let s=state,r=s.room,visitor=!s.host&&!s.me,inHall=s.phase==='lobby'
+ let token=[s.stamp,s.me,s.remote,s.duel?false:s.done,visitor,inHall?JSON.stringify([r,s.chart]):'',s.pages?.length,s.vote,s.cursor,(s.host||s.remote)&&s.room.automatic].join('|')
+ if(last!==token){
+ soundCue(s)
+ const naval=s.phase==='event'&&s.room.mode==='fleet'&&s.panel?.action==='fire'
+ const fixed=naval&&!!document.querySelector('.navalRound')
+ const oldTop=window.scrollY
+ if(!fixed)window.scrollTo(0,0)
+ document.body.classList.toggle('steadySea',naval)
+ last=token;stale=false;paint=null
+ $('status').innerHTML=(s.host?'<span class="chip">Ведущий</span>':s.me?'<b>'+(s.remote?'👑 Админ · ':'')+esc(s.me)+'</b>':'')+((s.host||s.remote)&&!inHall?`<button class="ghost" onclick="if(state.phase==='end'||confirm('Закончить партию?'))send('reset')">В лобби</button>`:'')
+ if(!inHall&&$('inviteCard').open)$('inviteCard').close()
+ if(!s.host&&inHall&&s.invite)$('status').insertAdjacentHTML('beforeend',`<button id="portalButton" onclick="inviteGuests()"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h6v6H1zM13 1h6v6h-6zM1 13h6v6H1zM11 10v4h4v5m4-9v5m-8 2v3M1 10h6"/></svg>Пригласить</button>`)
+ if(s.host)$('status').insertAdjacentHTML('beforeend',`<div id="soundbar" class="row">${hostAudio()}</div>${inHall?`<label class="ageSwitch" title="Для всех игр с тематическими заданиями">Темы <select id="audience" onchange="state.room.friends=this.value==='pals';adjust('adult',this.value==='late')"><option value="base">🟢 Семейный</option><option value="pals" ${r.friends?'selected':''}>🟡 Для друзей</option><option value="late" ${r.adult?'selected':''}>🔴 Без тормозов 18+</option></select></label>`:''}`+(!inHall?`<button class="ghost" onclick="send('auto')">${r.automatic?'Авто ✓':'Вручную'}</button><span id="autotimer"></span>`:''))
+ if(visitor)guest();else if(inHall)lobby();else game()
+ if(fixed)window.scrollTo(0,oldTop)
+ if(s.remote&&!inHall&&s.phase!=='end'){
+  const controls=`<div class="row"><button class="ghost" onclick="send('auto')">${r.automatic?'Авто ✓':'Вручную'}</button>${s.phase!=='guess'&&!s.panel?.awaitAll&&!s.panel?.timed?`<button class="ghost" onclick="if(state.room.mode!=='masks'||!['interview','jury','inscribe','lift'].includes(state.panel?.action)||confirm('Завершить этап, не дожидаясь остальных?'))send('next')">${r.mode==='masks'&&s.panel?.action==='interview'?'Пропустить ход':'Дальше →'}</button>`:''}</div>`
+  $('status').insertAdjacentHTML('beforeend',controls)
+ }
+ }
+ if($('guessTune'))markMusic(s)
+ if(s.host&&typeof checkWait==='function'&&typeof punchlines!=='undefined')checkWait(s)
+ if($('autotimer'))$('autotimer').textContent=s.autoLeft?'Дальше через '+s.autoLeft+' с':''
+ if($('checked')){$('checked').max=s.checks;$('checked').value=s.checked;$('checkCount').textContent='Ответов · '+s.checked+' / '+s.checks}
+ if($('headCount'))filterShelf(lane)
+ if($('count'))$('count').textContent=!inHall?'Партия уже идёт':s.players.length+' / 16'
+ if($('director')){
+  const choices=JSON.stringify([s.players.map(p=>p.name),s.director])
+  if($('director').dataset.choices!==choices){
+   $('director').replaceChildren(new Option('Только ПК',''),...s.players.map(p=>new Option(p.name,p.name)))
+   $('director').value=s.director||''
+   $('director').dataset.choices=choices
+  }
+ }
+ if($('players')){
+  const signature=JSON.stringify([s.players,s.director])
+  if($('players').dataset.roster!==signature){$('players').innerHTML=roster();$('players').dataset.roster=signature}
+ }
+ if($('start')){let m=(r.mode==='party'?Math.max(1,...r.playlist.map(id=>types[id][2])):types[r.mode][2])-s.players.length;$('start').disabled=m>0;$('start').textContent=m>0?'Ждём ещё · '+m:'Начать игру  →';if(r.mode==='party'&&r.playlist.length<2){$('start').disabled=true;$('start').textContent='Выберите минимум две игры'}}
+ if(s.duel)syncDuel(s)
+ if($('awaitWords'))$('awaitWords').textContent='Ответили · '+s.players.filter(p=>p.ready).length+' / '+s.players.length+' · Без таймера'
+ if($('start')&&s.players.length>4&&(r.mode==='party'?r.playlist:[r.mode]).some(id=>duets.includes(id))){
+  $('start').disabled=true;$('start').textContent='В этом режиме максимум 4 игрока'
+ }
+ if(s.serpent)coilSync(s)
+ if(s.rush)rushUpdate(s)
+ if($('time'))$('time').textContent=s.left+' с'
+ if($('stream')&&s.pic&&$('stream').getAttribute('src')!==s.pic){$('stream').src=s.pic;$('stream').hidden=false}
+ if($('feed'))$('feed').innerHTML=s.feed.map(esc).join('<br>')
+ if($('nextChain'))$('nextChain').disabled=!s.skip
+ if($('skip'))$('skip').hidden=!s.skip
+ if($('votes'))$('votes').textContent='Голосов · '+s.votes.length+' / '+(s.eligible??s.players.length)
+ document.querySelectorAll('[data-stars]').forEach(el=>el.textContent=s.votes.filter(v=>v==el.dataset.stars).length)
+}
+</script>
+<script>
+const onward=label=>state.host?`<button class="primary" onclick="send('next')">${label} →</button>`:''
+function game(){
+ let s=state,r=s.room,mode=r.mode,comic=mode==='comic',live=s.phase==='live',artist=s.me===s.artist
+ if(s.phase==='interval'){breakTime(s);return}
+ if(s.phase==='end'){
+ celebrateTable()
+ opening=Date.now()
+ let rank=s.players.slice().sort((a,b)=>b.points-a.points)
+ root.innerHTML=`<div class="sheet narrow"><h1>🏆 Итоги игры</h1>${tournament(s)}${s.credits.length?`<div class="cinema"><small>★ ТИТРЫ ВЕЧЕРА ★</small><div id="reel">${reel(s)}</div><details><summary>Все достижения</summary>${s.credits.map(c=>`<section><b>${c.title}</b><h2>${esc(c.names)}</h2><small>${c.detail}</small></section>`).join('')}</details></div>`:''}<p>${comic?'Проданные копии':mode==='phone'?'Кубки за лучшие рисунки':'Очки за игру'}</p><div>${rank.map(p=>`<div class="rank spread"><b>${p.points>0&&p.points===rank[0].points?'👑 ':''}${faces[p.face]} ${esc(p.name)}</b><b>${p.points}</b></div>`).join('')}</div> ${honors(s)}${s.titles?'<h2>Скачать альбомы</h2>'+s.titles.map((title,i)=>`<button onclick="send('album',{index:${i}})">↓ ${esc(title)}${s.decisions?' · '+resultLabel(s.decisions[i]):''}</button>`).join(''):''}${s.host?'<button class="primary" onclick="send(\'reset\')">Ещё партия</button>':'<p>Ведущий может открыть новую партию</p>'}</div>`;return
+ }
+ let [ico,label]=types[mode]
+ root.innerHTML=`<div class="spread"><b class="badge">${ico} ${label} · ${s.turn} / ${s.limit}</b>${s.left?'<b class="time" id="time"></b>':''}</div><div class="stack" id="task"></div><div class="row" id="players"></div>`
+ let pane=$('task')
+ if(s.playlist)pane.insertAdjacentHTML('beforebegin',`<small>Турнир · Игра ${s.track.length+1} из ${s.playlist.length}</small>`)
+ if(s.phase==='event'){playEvent(s,pane);return}
+ if(mental(mode)){pane.innerHTML=challenge(s);return}
+ if(mode==='phone'&&s.full){pane.innerHTML=chain(s);return}
+ if(s.pages){
+ let show=s.phase==='show',unit=comic?'📚':'🏆'
+ pane.innerHTML=`<div class="spread"><h2>${show?(comic?'Фестиваль комиксов':'Как менялось слово'):'Ответ · '+esc(s.goal)}</h2>${onward(show&&!s.full?'Следующий кадр':s.turn===s.limit?'Итоги':'Дальше')}</div>
+ ${s.full?`<div class="spread"><b>${comic?'Купите выпуск на телефоне':'Выберите любимый этап на телефоне'}</b><span id="votes"></span><button class="ghost" onclick="save(state.pages)">↓ PNG</button></div>`:''}
+ ${mode==='bot'?'<p>Три догадки Кляксы в порядке уверенности</p>':''}
+ <div class="grid">${s.pages.map((p,i)=>`<div class="sheet leaf"><div class="spread"><b>${i+1}. ${esc(p.who)}</b>${show&&comic?`<span>${unit} <b data-stars="${i}"></b></span>`:(mode==='bot'?'+'+p.stars:'')}</div>${p.line?'<h2>'+esc(p.line)+'</h2>':''}${p.pic?'<img class="art" src="'+p.pic+'">':!p.line?'<p>Чистый лист</p>':''}
+ ${s.full&&!s.host&&p.who!==s.me&&(!comic||i===0)?`<button class="${s.vote===i?'yellow':''}" onclick="send('submit',{vote:${i}})">${s.vote===i?'✓ ':''}${comic?'Купить выпуск':'Вручить кубок'}</button>`:''}</div>`).join('')}</div>`
+ if(show&&(!s.full||s.host)) pane.lastElementChild.lastElementChild.scrollIntoView({block:'nearest'})
+ if(show&&s.full&&!s.host&&s.vote!=null)document.querySelector('.leaf .yellow')?.scrollIntoView({block:'center'})
+ if(show&&s.host&&s.pages.length>2)pane.insertAdjacentHTML('beforeend',onward(s.full?'Завершить показ':'Следующий кадр'))
+ return
+ }
+ if(live&&!artist){
+ pane.innerHTML=`<div class="sheet"><div class="spread"><h2>Рисует ${esc(s.artist)}</h2><b style="letter-spacing:3px">${esc(s.hint)}</b></div><img id="stream" hidden class="art"><div>${s.host?onward('Показать ответ'):s.done?'<h2>Верно! 🎉</h2>':field('Ваша догадка','Ответить')}</div><div class="feed" id="feed"></div></div>`;return
+ }
+ if(s.host||s.done||s.phase==='pick'&&!artist){
+ let info={pick:esc(s.artist)+' выбирает слово',draw:comic?'Продолжаем комиксы':mode==='bot'?'Рисуем для Кляксы':'Все рисуют!',story:'Придумываем завязку',guess:'Угадываем рисунки'}
+ pane.innerHTML=`<div class="sheet hero center" style="padding:8vh 15px"><div style="font-size:72px">${s.done?'✅':ico}</div><h1>${s.done?'Готово!':info[s.phase]}</h1><p>${s.done?'Ждём остальных игроков':'Задания на экранах игроков'}</p>${s.phase==='guess'?'<b id="awaitWords"></b>':s.host?'<button onclick="send(\'next\')">Завершить этап</button>':''}</div>`;return
+ }
+ if(s.phase==='guess'||s.phase==='story'){
+ pane.innerHTML=`<div class="sheet studio wide"><h2>${comic?(s.opening?'Придумайте завязку. Действие происходит '+esc(s.opening):'С чего начнётся ваш комикс?'):s.turn===s.limit?'Финальная догадка. Что нарисовано?':'Что нарисовано?'}</h2>${comic?'':s.prior[0].pic?'<img class="art" src="'+s.prior[0].pic+'">':'<p>Художник оставил чистый лист</p>'}${field(comic?'Однажды…':'Ваша догадка','Готово')}</div>`;return
+ }
+ let choices=s.hand.length?`<div class="row">${s.hand.map((v,i)=>`<button id="word${i}" class="ghost" onclick="choose(${i})">${esc(v)}</button>`).join('')}</div>${r.custom?'<input id="line" placeholder="Или своё слово" maxlength="70" oninput="chosen=this.value;mark()">':''}`:''
+ pane.innerHTML=`<div class="stack studio wide"><h2>${comic?'Следующий кадр':s.hand.length?'Выберите слово'+(s.phase==='draw'?' и рисуйте':''):'Рисуем · '+esc(s.goal||s.prior?.[0].line)}</h2>${choices}${comic?'<div id="prior">'+s.prior.map(p=>p.pic?'<img src="'+p.pic+'">':'<b>'+esc(p.line)+'</b>').join('')+'</div>':''}${s.phase==='pick'?'<button class="primary" onclick="submitTask(true)">Начать рисовать</button>':toolsHTML()}${live?'<div id="feed" class="feed"></div>':' '}</div>`
+ chosen=s.draft?.line||s.hand[0]||''
+ if($('line')&&!s.hand.includes(chosen))$('line').value=chosen
+ mark();stale=false
+ if($('pad'))setupPad()
+ if($('prior'))$('prior').scrollLeft=9999
+}
+let chosen=''
+function choose(i){chosen=state.hand[i];if($('line'))$('line').value='';mark()}
+function mark(){state.hand.forEach((v,i)=>$('word'+i)?.classList.toggle('active',v===chosen||!chosen&&!i));stale=true}
+function field(hint,btn){return `<form class="stack" onsubmit="event.preventDefault();submitTask(true)"><input id="line" value="${esc(state.draft?.line)}" placeholder="${hint}" maxlength="110" required autocomplete="off" oninput="stale=state.phase!=='live'"><button class="primary">${btn}</button></form>`}
+function submitTask(finish){
+ stale=false
+ let line=$('line')?.value.trim()||(state.hand?.length?chosen:''),pic=paint?clubPNG(paint):''
+ if(finish&&state.phase==='live'&&$('line'))$('line').value=''
+ return send('submit',{finish,line,pic})
+}
+const shades=['#242039','#e93e57','#ff8b23','#ffd525','#3cba64','#02b8bd','#2264e6','#8544de','#f580c1','#914d2c','#a0a4ad']
+function toolsHTML(){
+ let r=state.room
+ return `<div class="row">${shades.map((v,i)=>`<button class="swatch ${!i?'selected':''}" style="background:${v}" onclick="color(this,'${v}')"></button>`).join('')}</div>
+ <canvas id="pad" class="board" width="800" height="560"></canvas>
+ ${r.finite?'<progress id="supply" max="9000" value="9000"></progress>':''}
+ <div class="spread"><select id="brush"><option value="5">Тонко</option><option value="13" selected>Средне</option><option value="30">Толсто</option><option value="56">Маркер</option></select>
+ ${r.pen?'':'<div class="row"><button class="tool swatch" style="width:auto;height:auto;border-radius:10px" onclick="color(this,\'#ffffff\')">Ластик</button><button class="tool" onclick="undo()">↶</button><button class="tool" onclick="if(confirm(\'Очистить лист?\'))undo(true)">✕</button></div>'}</div>
+ ${r.fade?'<small>Чернила исчезают через 2 секунды. В альбоме останется весь рисунок.</small>':''}
+ ${state.phase==='live'?'<b>Рисунок уже на общем экране</b>':'<button class="primary" onclick="submitTask(true)">Готово ✓</button>'}`
+}
+function color(btn,v){paint.shade=v;document.querySelector('.selected')?.classList.remove('selected');btn.classList.add('selected')}
+function white(ctx){ctx.fillStyle='#fff';ctx.fillRect(0,0,800,560)}
+function trace(ctx,path,at=1){
+ ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=path.size;ctx.strokeStyle=path.tint;ctx.beginPath()
+ ctx.moveTo(...path.dots[at-1]);path.dots.slice(at).forEach(pt=>ctx.lineTo(...pt));ctx.stroke()
+}
+function repaint(kit){
+ white(kit.view)
+ if(!kit.fade)kit.view.drawImage(kit.archive,0,0)
+ else kit.paths.filter(stroke=>stroke.until>Date.now()).forEach(stroke=>trace(kit.view,stroke))
+ if(kit.seed)kit.view.drawImage(kit.seed,0,0)
+}
+function undo(all=false){
+ let k=paint
+ if(all){k.paths=[];k.back=null}else k.paths.pop()
+ white(k.store);if(k.back)k.store.drawImage(k.back,0,0)
+ k.paths.forEach(p=>trace(k.store,p));repaint(k);stale=true
+}
+function setupPad(){
+ let pad=$('pad'),archive=pad.cloneNode(),path=null,finger=null
+ let k=paint={archive,view:pad.getContext('2d'),store:archive.getContext('2d'),paths:[],shade:shades[0],fade:state.room.fade,fuel:state.room.finite?9000:Infinity}
+ if(state.panel?.seed!=null)k.seed=firstLines(state.panel.seed)
+ white(k.store);repaint(k)
+ if(state.draft?.pic){let im=new Image();im.onload=()=>{k.back=im;k.store.drawImage(im,0,0);repaint(k)};im.src=state.draft.pic}
+ function point(e){let b=pad.getBoundingClientRect();return [(e.clientX-b.left)*800/b.width,(e.clientY-b.top)*560/b.height]}
+ function move(e){
+ if(!path||finger!==e.pointerId||k.fuel<=0)return
+ let pt=point(e),prev=path.dots.at(-1),cost=Math.max(2,Math.hypot(pt[0]-prev[0],pt[1]-prev[1]))
+ k.fuel=Math.max(0,k.fuel-cost);if($('supply'))$('supply').value=k.fuel
+ path.dots.push(pt);path.until=Date.now()+2000
+ for(let ctx of [k.store,k.view])trace(ctx,path,path.dots.length-1)
+ if(k.seed)repaint(k)
+ stale=true
+ }
+ pad.onpointerdown=e=>{
+ if(path||k.fuel<=0)return
+ finger=e.pointerId;pad.setPointerCapture(finger)
+ path={dots:[point(e)],size:+$('brush').value,tint:k.shade};k.paths.push(path);move(e)
+ }
+ pad.onpointermove=move
+ pad.onlostpointercapture=()=>{path=null;if(k.fade)setTimeout(()=>repaint(k),2050)}
+}
+async function save(pages){
+ let paper=document.createElement('canvas'),pen=paper.getContext('2d')
+ paper.width=880;paper.height=pages.reduce((n,p)=>n+210+(p.pic?560:0),100)
+ pen.fillStyle='#f0eaff';pen.fillRect(0,0,880,paper.height)
+ pen.fillStyle='#563edb';pen.font='italic bold 46px Arial';pen.fillText('Шалопуты!',40,65)
+ if(state.room.mode==='phone'){
+ pen.font='bold 26px Arial'
+ pen.fillText(pages[0].line+' → '+pages.at(-1).line,335,62,510)
+ }
+ let y=105
+ for(let [num,p] of pages.entries()){
+ pen.fillStyle='#242039';pen.font='bold 31px Arial';pen.fillText((num+1)+'. '+p.who,40,y+32)
+ pen.font='27px Arial'
+ let line='',dy=74
+ for(let c of p.line){if(pen.measureText(line+c).width>790){pen.fillText(line,40,y+dy);line='';dy+=31}line+=c}
+ pen.fillText(line,40,y+dy)
+ y+=170
+ if(p.pic){let img=new Image();img.src=p.pic;await img.decode();pen.drawImage(img,40,y);y+=560}
+ y+=40
+ }
+ paper.toBlob(blob=>{let a=document.createElement('a');a.download='Шалопуты-'+Date.now()+'.png';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})
+}
+</script><script src="/more.js"></script><script src="/pairs.js"></script><script src="/arcade.js"></script><script src="/midnight.js"></script><script src="/masks.js"></script><script src="/spotlight.js"></script><script>
+async function openStage(){
+ if(host&&location.hostname==='127.0.0.1'){
+  for(const file of ['studio','control'])await new Promise(resolve=>{
+   const player=document.createElement('script')
+   player.onload=resolve;player.onerror=resolve
+   player.src='/booth/'+file+'.js'
+   document.head.appendChild(player)
+  })
+ }
+ pulse()
+}
+openStage()
+</script></html>
+
+
