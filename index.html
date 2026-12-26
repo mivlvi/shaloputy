@@ -61,7 +61,7 @@ const types={phone:['☎️','Телефон',3,'#c9bbff','Выберите сл
 Object.assign(types,{
  quiz:['🎯','Квиз',1,'#a8defa','Выберите тему или сыграйте микс. Верный ответ приносит 100 очков и до 50 за скорость. Можно отвечать текстом или выбрать один из четырёх вариантов.'],
  smart:['🧠','Умники',2,'#fec3a3','Три тура с голосованием за тему. Очки удваиваются во втором туре и утраиваются в третьем. В финале сделайте ставку и напишите ответ.'],
- bluff:['🎭','Выдумщики',2,'#bde998','Заполните пропуск в нелепой истории. Затем решите, где правда, а где выдумка. За каждого, кто поверит вам, +50.']
+ bluff:['🎭','Впиши неправду',2,'#bde998','Впишите правдоподобную ложь в пропуск, а потом найдите настоящий ответ среди выдумок друзей. За каждого, кто поверит вам, +50.']
 })
 const mental=id=>['quiz','smart','bluff'].includes(id)
 function brainRules(r,pick){
@@ -256,6 +256,7 @@ function render(){
  if(!s.host&&inHall&&s.invite)$('status').insertAdjacentHTML('beforeend',`<button id="portalButton" onclick="inviteGuests()"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h6v6H1zM13 1h6v6h-6zM1 13h6v6H1zM11 10v4h4v5m4-9v5m-8 2v3M1 10h6"/></svg>Пригласить</button>`)
  if(s.host)$('status').insertAdjacentHTML('beforeend',`<div id="soundbar" class="row">${hostAudio()}</div>${inHall?`<label class="ageSwitch" title="Для всех игр с тематическими заданиями">Темы <select id="audience" onchange="state.room.friends=this.value==='pals';adjust('adult',this.value==='late')"><option value="base">🟢 Семейный</option><option value="pals" ${r.friends?'selected':''}>🟡 Для друзей</option><option value="late" ${r.adult?'selected':''}>🔴 Без тормозов 18+</option></select></label>`:''}`+(!inHall?`<button class="ghost" onclick="send('auto')">${r.automatic?'Авто ✓':'Вручную'}</button><span id="autotimer"></span>`:''))
  if(visitor)guest();else if(inHall)lobby();else game()
+ if(inHall)root.insertAdjacentHTML('beforeend',`<aside class="sheet center" id="audienceNote" style="margin-top:16px;background:${r.adult?'#ffd4ce':'#f3edff'}"><b>18+ · ${r.adult?'Взрослые темы включены':'Взрослые темы выключены'}</b><br><small>В подборках 18+ есть вопросы об интимных отношениях и алкоголе. Игра не фильтрует ответы, рисунки и музыку участников.</small></aside>`)
  if(fixed)window.scrollTo(0,oldTop)
  if(s.remote&&!inHall&&s.phase!=='end'){
   const controls=`<div class="row"><button class="ghost" onclick="send('auto')">${r.automatic?'Авто ✓':'Вручную'}</button>${s.phase!=='guess'&&!s.panel?.awaitAll&&!s.panel?.timed?`<button class="ghost" onclick="if(state.room.mode!=='masks'||!['interview','jury','inscribe','lift'].includes(state.panel?.action)||confirm('Завершить этап, не дожидаясь остальных?'))send('next')">${r.mode==='masks'&&s.panel?.action==='interview'?'Пропустить ход':'Дальше →'}</button>`:''}</div>`
