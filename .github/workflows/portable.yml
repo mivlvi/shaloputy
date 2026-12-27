@@ -1,0 +1,43 @@
+name: Portable builds
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/portable.yml'
+      - 'packaging_tools/**'
+      - 'requirements.txt'
+      - '*.spec'
+      - 'party.py'
+permissions:
+  contents: read
+jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: macos-15, edition: macOS-arm64 }
+          - { system: macos-15-intel, edition: macOS-x64 }
+          - { system: ubuntu-22.04, edition: Linux-x64 }
+          - { system: ubuntu-24.04-arm, edition: Linux-arm64 }
+          - { system: windows-2025, edition: Windows-x64 }
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 18
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt pyinstaller==6.22.3
+      - run: python -m PyInstaller --noconfirm Шалопуты.spec
+      - run: python packaging_tools/portable.py ${{ matrix.edition }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.edition }}
+          path: delivery/*
+          compression-level: 0
+          if-no-files-found: error

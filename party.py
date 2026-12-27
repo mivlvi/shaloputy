@@ -503,10 +503,21 @@ def play():
    snapshot['invite']=dict(url=urls[door],image='/qr/'+str(door))
   return snapshot
 
+def _lan_doors():
+ if sys.platform=='win32':
+  try:return socket.gethostbyname_ex(socket.gethostname())[2]
+  except OSError:return []
+ import psutil
+ live=psutil.net_if_stats()
+ return [entry.address for device,entries in psutil.net_if_addrs().items()
+         if device in live and live[device].isup
+         for entry in entries if entry.family==socket.AF_INET
+         and not ipaddress.ip_address(entry.address).is_link_local]
+
 if __name__=='__main__':
  logging.getLogger('werkzeug').setLevel(logging.ERROR)
  port=int(os.getenv('PARTY_PORT','8787'))
- addresses=socket.gethostbyname_ex(socket.gethostname())[2]
+ addresses=_lan_doors()
  probe=socket.socket()
  while True:
   try:
