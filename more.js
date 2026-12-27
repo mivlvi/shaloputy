@@ -3,8 +3,9 @@ const extras=['twins','loot','rise']
 const arcadeList=["highnoon", "portraits", "citadel"]
 const classicPair=["fleet","gravity","cipher"]
 const duets=[...classicPair,...arcadeList]
+Object.assign(games,{"witness": ["🕵️", "Фоторобот", 3, "#9bdefb", "Свидетель описывает подозреваемого. Остальные рисуют его по описанию. Свидетель выбирает самый похожий портрет."], "scramble": ["🧩", "Испорченный художник", 3, "#ffc794", "Три художника рисуют голову, туловище и ноги, не видя друг друга. Соберите чудиков и выберите любимого."], "hearing": ["⚖️", "Суд художников", 3, "#cfc1ff", "Нарисуйте улику по нелепому делу, защитите работу одной фразой и голосуйте за лучшую защиту."], "badtake": ["🌍", "Плохой перевод", 1, "#a8efce", "Узнайте фильм по абсурдному обратному переводу. Правильный ответ приносит 100 очков."]})
 Object.assign(types,games,{party:['🏆','Вечеринка',1,'#ffde5d','Наберите от 2 до 12 игр по порядку. За первое место 100 баллов, за следующие меньше. За нулевой счёт баллов нет. Финал ×2.']})
-const shelvesUI={'Все':Object.keys(types),'На 2–4':duets,'Аркады':['coil',...arcadeList],'Карты':['relics','omens'],'За столом':[...classicPair,...extras],'Рисуем':['likeness','squiggle','phone','comic','stage','bot','fakeart','tee','beast','pitch'],'Смеёмся':['nominate','quip','meme','quote','bluff'],'Дедукция':['masks','spy','near','mime','crew'],'Интеллект':['quiz','smart','last'],'Вместе':['nominate','familiar','jukebox','masks','gesture',...extras,'dream','percent','tribe','relay','party']}
+const shelvesUI={'Все':Object.keys(types),'На 2–4':duets,'Аркады':['coil',...arcadeList],'Карты':['relics','omens'],'За столом':[...classicPair,...extras],'Рисуем':['witness','hearing','scramble','likeness','squiggle','phone','comic','stage','bot','fakeart','tee','beast','pitch'],'Смеёмся':['nominate','quip','meme','quote','bluff'],'Дедукция':['masks','spy','near','mime','crew'],'Интеллект':['badtake','quiz','smart','last'],'Вместе':['nominate','familiar','jukebox','masks','gesture',...extras,'dream','percent','tribe','relay','party']}
 let lane='Все',headCount='any'
 function filterShelf(label){
  if(label!==lane)document.querySelector('.modes').scrollTop=0
@@ -30,6 +31,7 @@ function filters(){
  return `<div class="spread headFilter"><label>Игроков <select id="headCount" onchange="headCount=this.value;document.querySelector('.modes').scrollTop=0;filterShelf(lane)"><option value="any">Любое число</option><option id="nowCount" value="now" ${headCount==='now'?'selected':''}>Сейчас в лобби</option>${Array.from({length:16},(_,i)=>`<option value="${i+1}" ${+headCount===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label><small id="filtered"></small></div>`+'<div class="row">'+Object.keys(shelvesUI).map(t=>`<button data-lane="${t}" class="ghost" onclick="filterShelf(this.dataset.lane)">${t}</button>`).join('')+'</div>'
 }
 function configureExtras(r,pick){
+ if(r.mode==='badtake')return badTakeOptions(r,pick)
  if(clubGames.includes(r.mode))return clubSettings(r,pick)
  if(r.mode==='masks')return maskOptions(r,pick)
  if(['coil','gesture','relics','omens'].includes(r.mode))return `<div class="options">${pick('rounds',r.mode==='gesture'?'Кругов':'Партий',[1,2,3,4,5])}${r.mode==='gesture'?pick('art','На показ',[30,45,60,75,90,120])+`<label><input type="checkbox" ${r.hard?'checked':''} onchange="adjust('hard',this.checked)">Сложные фразы</label>`:''}</div>`
@@ -41,7 +43,7 @@ function configureExtras(r,pick){
   <div class="sheet musiccard">${r.playlist.map((id,i)=>`<div class="spread"><b>${i+1}. ${types[id][1]} ${i===r.playlist.length-1?' ×2':''}</b><button class="ghost" onclick="toggleLeg('${id}')">×</button></div>`).join('')||'Пока пусто'}</div>
   <div class="row">${pick('art','Рисунок',[20,30,45,60,75,90,120,180])}${pick('write','Ответ',[10,15,20,30,45,60])}</div><small>За этап играем один круг. В квизах по три вопроса. В «Умниках» три тура и финал.</small>`
  }
- let ink=['crew','fakeart','tee','pitch','beast'].includes(r.mode)
+ let ink=['witness','hearing','scramble','crew','fakeart','tee','pitch','beast'].includes(r.mode)
  return `<div class="options">${pick('rounds',r.mode==='dream'?'Кругов':'Раундов',[1,2,3,4,5,6,8,10])}${ink?pick('art','Рисунок',[20,30,45,60,75,90,120,180]):''}${pick('write','Ответ',[10,15,20,30,45,60])}</div>${ink?'<small>Кисть, палитра и отмена доступны всем художникам.</small>':''}`
 }
 function toggleLeg(id){
@@ -100,7 +102,10 @@ function playEvent(s,pane){
  let controls=''
  if(playing){
   if(x.action==='ok')controls='<button class="primary" onclick="send(\'submit\',{finish:true})">Готово ✓</button>'
-  if(x.action==='say')controls=field('Ваш ответ','Готово')
+  if(x.action==='say'){
+   controls=field('Ваш ответ','Готово')
+   if(x.suggestions)controls='<div class="grid">'+x.suggestions.map((v,i)=>`<button onclick="document.getElementById('line').value=state.panel.suggestions[${i}];stale=true">${esc(v)}</button>`).join('')+'</div>'+field('Выберите или напишите свой вариант','Передать художникам')
+  }
   if(x.action==='sketch')controls=(x.caption?`<input id="line" maxlength="70" value="${esc(s.draft?.line)}" placeholder="${esc(x.caption)}" oninput="stale=true">`:'')+toolsHTML()
   if(x.action==='pin')controls=`<form class="stack" onsubmit="event.preventDefault();submitTask(true)"><input id="line" inputmode="numeric" pattern="[0-9]{${x.length}}" maxlength="${x.length}" autocomplete="off" placeholder="Цифр в коде · ${x.length}" required><button class="primary">Проверить</button></form>`
   if(x.action==='scale')controls=`<div class="sheet center"><h1 id="estimate">50%</h1><input type="range" min="0" max="100" step="1" value="50" id="scale" oninput="$('estimate').textContent=this.value+'%'"><button class="primary wide" onclick="send('submit',{vote:+$('scale').value})">Ответить</button></div>`
@@ -120,7 +125,10 @@ function playEvent(s,pane){
  }
  if(x.gains)pieces+='<div class="row">'+x.gains.map(a=>`<div class="pill">${esc(a.name)} +${a.amount}</div>`).join('')+'</div>'
  pane.innerHTML='<div class="stack studio wide">'+pieces+deck+controls+'</div>'
- if($('pad')){chosen='';setupPad()}
+ if($('pad')){
+  if(x.strip!=null)$('pad').outerHTML=`<div class="stripFrame strip${x.strip}">${$('pad').outerHTML}</div>`
+  chosen='';setupPad()
+ }
 }
 let audioBus,bar=0,cueId=''
 function keysound(hz,when=0,volume=.05,duration=.18){

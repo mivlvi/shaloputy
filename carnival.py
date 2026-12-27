@@ -11,11 +11,13 @@ from midnight import Midnight,midnight
 
 from spotlight import Spotlight,spotlight,supplied,extra_deck
 
-class FestivalGames(Spotlight,Midnight,HeadToHead):
+from atelier import Workshop,premieres
+class FestivalGames(Workshop,Spotlight,Midnight,HeadToHead):
  def curtain(s,roster,settings,journal,custom):
   s.crowd=roster;s.prefs=settings;s.stats=journal.tally
   s.drawbag=Deck(supplied(settings,custom),extra_deck(settings))
-  s.limit=settings['rounds']*(s.size if s.kind in ('dream','gesture','familiar') else 1)
+  s.limit=settings['rounds']*(s.size if s.kind in ('dream','gesture','familiar','witness') else 1)
+  if s.kind=='badtake':s.limit=settings['count']
   s.lines=s.perform()
   s.cue()
  def cue(s):
@@ -38,6 +40,9 @@ class FestivalGames(Spotlight,Midnight,HeadToHead):
    if k in s.moves or k not in s.active:continue
    if action=='sketch' and d['pic']:s.moves[k]=(d['pic'],d['line'])
    elif action=='say' and d['line'] and folded(d['line'])!=folded(s.aside.get(k,{}).get('avoid','')):s.moves[k]=d['line']
+  if action=='sketch':
+   for k,(pic,caption) in s.moves.items():
+    s.snapshots.append(dict(who=s.nick(k),pic=pic,line=caption or note or title))
   return s.moves
  def panel(s,key):
   return {**s.stagecard,**s.aside.get(key,{}),'participate':key in s.active,'needed':len(s.active)}
@@ -51,6 +56,7 @@ class FestivalGames(Spotlight,Midnight,HeadToHead):
    if type(side)==int and side in (0,1):
     s.moves[key]=side
     s.done.add(key)
+    if s.unlimited and s.done==s.active:s.cue()
    return
   if key in s.done:return
   panel=s.panel(key)
@@ -81,7 +87,7 @@ class FestivalGames(Spotlight,Midnight,HeadToHead):
   s.seen=set()
   routines=dict(twins=s.twins,loot=s.loot,rise=s.rise,fleet=s.fleet,gravity=s.gravity,cipher=s.cipher,quip=s.jokes,fakeart=s.decoy,tee=s.fashion,last=s.survival,mime=s.suspect,crew=s.suspect,percent=s.poll,quote=s.paper,pitch=s.lab,tribe=s.poll,dream=s.dream,beast=s.battle,spy=s.suspect,near=s.suspect,meme=s.macro,relay=s.wires)
   routines.update({tag:getattr(s,tag) for tag in attractions})
-  routines.update({tag:getattr(s,tag) for tag in (*midnight,*spotlight)})
+  routines.update({tag:getattr(s,tag) for tag in (*midnight,*spotlight,*premieres)})
   for s.turn in range(s.limit):
    s.order=s.order[1:]+s.order[:1]
    s.base=s.points.copy()

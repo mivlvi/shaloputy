@@ -4,7 +4,8 @@ from itertools import product
 from arcade import attractions
 from midnight import midnight
 from spotlight import spotlight
-shows={**spotlight,**midnight,**attractions,
+from atelier import premieres
+shows={**premieres,**spotlight,**midnight,**attractions,
  'twins':('🦋','Парочки',2,'#ffb6e7','Запомните рисунки и найдите пары. За совпадение получаете 25 очков и ещё один ход. При промахе очередь переходит дальше.'),
  'loot':('💎','Раздел добычи',2,'#ffda69','Пять вылазок за сокровищами. Тайно выберите сундук. Добыча делится поровну между всеми, кто выбрал этот же сундук, с округлением вниз.'),
  'rise':('🎈','Выше или ниже',2,'#a4edd9','Следующее число больше или меньше? Семь прогнозов на числа от 1 до 99 без повторов. За верный прогноз +20, за каждый следующий подряд ещё на 10 больше.'),

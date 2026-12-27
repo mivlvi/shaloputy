@@ -66,7 +66,7 @@ const $=id=>document.getElementById(id),root=$('root'),esc=v=>String(v??'').repl
 
 const types={phone:['☎️','Телефон',3,'#c9bbff','Выберите слово и нарисуйте его. На догадки нет таймера. Ждём ответа каждого. Для каждой цепочки сначала сравните слова, затем выберите лучший рисунок. Точное совпадение засчитывается сразу.'],comic:['💥','Комиксы',2,'#ffda88','Придумайте завязку, затем продолжайте истории друзей. На фестивале купите выпуск, который понравился больше всего.'],stage:['🎤','Сцена',2,'#ffb9cf','Один рисует, остальные угадывают наперегонки. Каждый побывает художником. За верный ответ художник получает 30 очков.'],bot:['🤖','Робот',1,'#92ead3','Нарисуйте предмет для робота Кляксы. За первое, второе или третье совпадение вы получите 100, 60 или 30 очков.']}
 Object.assign(types,{
- quiz:['🎯','Квиз',1,'#a8defa','Выберите тему или сыграйте микс. Верный ответ приносит 100 очков и до 50 за скорость. Можно отвечать текстом или выбрать один из четырёх вариантов.'],
+ quiz:['🎯','Квиз',1,'#a8defa','Выберите тему или сыграйте микс. Верный ответ приносит 100 очков, с таймером ещё до 50 за скорость. Можно отвечать текстом или выбрать один из четырёх вариантов.'],
  smart:['🧠','Умники',2,'#fec3a3','Три тура с голосованием за тему. Очки удваиваются во втором туре и утраиваются в третьем. В финале сделайте ставку и напишите ответ.'],
  bluff:['🎭','Впиши неправду',2,'#bde998','Впишите правдоподобную ложь в пропуск, а потом найдите настоящий ответ среди выдумок друзей. За каждого, кто поверит вам, +50.']
 })
@@ -146,7 +146,7 @@ function challenge(s){
  return '<div class="sheet studio wide leaf">'+panel+'</div>'
 }
 function resultLabel(v){
- return v.exact?'✓ Угадано точно':v.yes===v.no?'Поровну':v.yes>v.no?'Смысл сохранился':'Смысл изменился'
+ return (v.exact?'✓ Угадано точно':v.yes===v.no?'Поровну':v.yes>v.no?'Смысл сохранился':'Смысл изменился')+('winner' in v?(v.winner?' · 🏆 '+esc(v.winner)+' ('+v.support+')':' · Без кубка'):'')
 }
 function chain(s){
  let number='Цепочка '+s.turn+' из '+s.limit
@@ -156,11 +156,11 @@ function chain(s){
   return `<div class="stack studio wide"><b class="caption">${number} · 1/2 · Слова</b><div class="grid">${pair}</div><div class="sheet center">${s.phase==='exact'?'<h2>✓ Угадано точно!</h2><p>Переходим к рисункам</p>':`<h2>Смысл совпал?</h2>${controls}<span id="votes"></span>`}</div></div>`
  }
  let pics=s.pages,v=s.verdict
- let hint=pics.length?'Кубок можно отдать и себе. Через 15 секунд игра случайно раздаст оставшиеся кубки.':'Нет рисунков для награждения.'
+ let hint=pics.length?'Один кубок за цепочку. Можно выбрать себя, но нужна поддержка другого игрока. При ничьей решает жребий.'+(s.unlimited?'':' На выбор 15 секунд.'):'Нет рисунков для награждения.'
  return `<div class="spread"><b class="caption">${number} · 2/2 · Рисунки</b><span class="chip">${resultLabel(v)}${v.exact?'':' · Да '+v.yes+' / Нет '+v.no}</span></div>
  <div class="sheet"><div class="spread"><h2>Чей рисунок лучше?</h2><span id="votes"></span><button class="ghost" onclick="send('album')">↓ Альбом PNG</button>${s.host?`<button id="nextChain" class="primary" disabled onclick="send('next')">${s.turn===s.limit?'Итоги':'Следующее слово'} →</button>`:''}</div><p>${hint}</p></div>
- <div class="grid">${pics.map((p,n)=>`<div class="sheet leaf"><div class="spread"><b>${n+1}. ${esc(p.who)}</b><span>🏆 <b data-stars="${p.index}"></b></span></div><img class="art" src="${p.pic}">
- ${!s.host?`<button class="${s.vote===p.index?'yellow':''}" onclick="send('submit',{vote:${p.index}})">${s.vote===p.index?'✓ Выбрано':'Вручить кубок'}</button>`:''}</div>`).join('')}</div>`
+ <div class="grid">${pics.map((p,n)=>`<div class="sheet leaf"><div class="spread"><b>${n+1}. ${esc(p.who)}</b><span>🗳️ <b data-stars="${p.index}"></b></span></div><img class="art" src="${p.pic}">
+ ${!s.host?`<button class="${s.vote===p.index?'yellow':''}" onclick="send('submit',{vote:${p.index}})">${s.vote===p.index?'✓ Выбрано':'Отдать голос'}</button>`:''}</div>`).join('')}</div>`
 }
 const host=location.hash.slice(1),key=host&&location.hostname==='127.0.0.1'?'':localStorage.risoKey||(localStorage.risoKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''))
 let state={},last='',face=localStorage.risoFace==null?Math.floor(Math.random()*faces.length):Math.abs(parseInt(localStorage.risoFace)||0)%faces.length,queue=Promise.resolve(),warn,slot=0,paint=null,stale=false,work=false
@@ -183,7 +183,7 @@ function send(action='',extra={}){
 }
 async function pulse(){if(!work){work=true;await (stale&&!state.done?submitTask(false):send());work=false}setTimeout(pulse,state.serpent?95:state.rush?75:state.duel||state.panel?.names?300:state.phase==='live'?480:1050)}
 function roster(){
- return state.players.map(p=>'<div class="pill '+(p.offline?'muted':'')+'"><i>'+faces[p.face]+'</i>'+esc(p.name)+(p.name===state.director?' 👑':'')+(p.offline?' 💤':p.ready?' ✓':'')+(state.phase==='lobby'?(state.host?'<button title="Убрать" onclick="send(\'kick\',{name:state.players['+state.players.indexOf(p)+'].name})">×</button>':''):' · '+p.points)+'</div>').join('')||'<p>Ждём первых игроков…</p>'
+ return state.players.map(p=>'<div class="pill '+(p.crown?'crowned ':'')+(p.offline?'muted':'')+'">'+(p.crown?'<span title="Лидер">👑</span>':'')+'<i>'+faces[p.face]+'</i>'+esc(p.name)+(p.name===state.director?' 🎛️':'')+(p.offline?' 💤':p.ready?' ✓':'')+(state.phase==='lobby'?(state.host?'<button title="Убрать" onclick="send(\'kick\',{name:state.players['+state.players.indexOf(p)+'].name})">×</button>':''):' · '+p.points)+'</div>').join('')||'<p>Ждём первых игроков…</p>'
 }
 let shareShot
 function inviteGuests(){
@@ -266,7 +266,7 @@ function lobby(){
  let r=state.room,[ico,title,min,color,desc]=types[r.mode],timing=(prop,title,list)=>`<label>${title}<select onchange="adjust('${prop}',+this.value)">${list.map(v=>`<option value="${v}" ${r[prop]===v?'selected':''}>${v}${['rounds','count','heat'].includes(prop)?'':' с'}</option>`).join('')}</select></label>`
  let players='<div class="sheet"><div class="spread"><h2>Игроки</h2><b id="count"></b></div><div class="row" id="players"></div></div>'
  if(!state.host&&!state.remote){root.innerHTML=`<div class="stack narrow"><div class="sheet center" style="background:${color}"><h1>${ico} ${title}</h1><p>${desc}</p><b>Ведущий скоро начнёт игру</b></div>${players}<button onclick="send('leave')">Сменить имя или аватар</button></div>`;return}
- root.innerHTML=`<div class="layout"><div class="stack"><div class="sheet"><div class="spread"><h2>Во что играем?</h2><button class="yellow ghost" onclick="lane='Все';headCount='any';adjust('mode','party')">🏆 Собрать турнир</button></div>${filters()}<div class="modes">${Object.entries(types).map(([id,[icon,label,n,shade]])=>`<button data-game="${id}" class="mode ${id===r.mode?'on':''}" style="background:${shade}" onclick="adjust('mode','${id}')"><span class="icon">${icon}</span><div><b>${label}</b><small>${duets.includes(id)?'2–4 игрока':n+'–16 игроков'}</small></div></button>`).join('')}</div></div>
+ root.innerHTML=`<div class="layout"><div class="stack"><div class="sheet"><div class="spread"><h2>Во что играем?</h2><button class="yellow ghost" onclick="lane='Все';headCount='any';adjust('mode','party')">🏆 Собрать турнир</button></div>${toggles(r)}${filters()}<div class="modes">${Object.entries(types).map(([id,[icon,label,n,shade]])=>`<button data-game="${id}" class="mode ${id===r.mode?'on':''}" style="background:${shade}" onclick="adjust('mode','${id}')"><span class="icon">${icon}</span><div><b>${label}</b><small>${duets.includes(id)?'2–4 игрока':n+'–16 игроков'}</small></div></button>`).join('')}</div></div>
  <div class="sheet center" id="pickHint" hidden>Выберите игру из списка выше</div><div class="sheet" id="modeSetup"><div class="spread"><h2>${ico} ${title}</h2><label><input type="checkbox" ${r.automatic?'checked':''} onchange="adjust('automatic',this.checked)">Автопереход</label></div><p>${desc}</p>${flavourUI(r)}${games[r.mode]||r.mode==='party'?configureExtras(r,timing):mental(r.mode)?brainRules(r,timing):`<div class="options">${timing('art','Рисунок',[20,30,45,60,75,90,120,180])}${r.mode==='phone'?'':r.mode==='comic'?timing('write','Текст',[10,15,20,30,45,60]):timing('rounds',r.mode==='stage'?'Кругов':'Раундов',[1,2,3,4,5,6,8,10])}</div><div class="options">${Object.entries({...(r.mode==='phone'||r.mode==='stage'?{hard:'Сложные слова',custom:'Свои слова'}:{}),fade:'Невидимые чернила',finite:'Лимит краски',pen:'Без ластика'}).map(([id,label])=>`<label><input type="checkbox" ${r[id]?'checked':''} onchange="adjust('${id}',this.checked)">${label}</label>`).join('')}</div>`}<button id="start" class="primary" onclick="send('start',{room:state.room})"></button></div>${r.mode==='bot'?'<small>Клякса обучен на 30 категориях Google Quick, Draw! Dataset · CC BY 4.0 · локальная модель</small>':''}</div>
  ${state.remote?`<div class="stack">${players}<button class="ghost" onclick="send('leave')">Выйти из лобби</button></div>`:`<div class="stack">${invitationPanel()}${players}<div class="sheet"><label>Администратор с телефона<select id="director" onchange="send('director',{name:this.value||null})"></select></label><small>Выбранный игрок сможет настраивать игры, запускать их и возвращаться в лобби.</small></div>${library()}${honors(state)}</div>`}</div>`
  if(state.host){address();readPack()}
@@ -291,6 +291,7 @@ function render(){
  if(!s.host&&inHall&&s.invite)$('status').insertAdjacentHTML('beforeend',`<button id="portalButton" onclick="inviteGuests()"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h6v6H1zM13 1h6v6h-6zM1 13h6v6H1zM11 10v4h4v5m4-9v5m-8 2v3M1 10h6"/></svg>Пригласить</button>`)
  if(s.host)$('status').insertAdjacentHTML('beforeend',`<div id="soundbar" class="row">${hostAudio()}</div>${inHall?`<label class="ageSwitch" title="Для всех игр с тематическими заданиями">Темы <select id="audience" onchange="state.room.friends=this.value==='pals';adjust('adult',this.value==='late')"><option value="base">🟢 Семейный</option><option value="pals" ${r.friends?'selected':''}>🟡 Для друзей</option><option value="late" ${r.adult?'selected':''}>🔴 Без тормозов 18+</option></select></label>`:''}`+(!inHall?`<button class="ghost" onclick="send('auto')">${r.automatic?'Авто ✓':'Вручную'}</button><span id="autotimer"></span>`:''))
  if(visitor)guest();else if(inHall)lobby();else game()
+ extrasBar(s)
  if(inHall)root.insertAdjacentHTML('beforeend',`<aside class="sheet center" id="audienceNote" style="margin-top:16px;background:${r.adult?'#ffd4ce':'#f3edff'}"><b>18+ · ${r.adult?'Взрослые темы включены':'Взрослые темы выключены'}</b><br><small>В подборках 18+ есть вопросы об интимных отношениях и алкоголе. Игра не фильтрует ответы, рисунки и музыку участников.</small></aside>`)
  if(fixed)window.scrollTo(0,oldTop)
  if(s.remote&&!inHall&&s.phase!=='end'){
@@ -298,6 +299,7 @@ function render(){
   $('status').insertAdjacentHTML('beforeend',controls)
  }
  }
+ partyPulse(s)
  if($('guessTune'))markMusic(s)
  if(s.host&&typeof checkWait==='function'&&typeof punchlines!=='undefined')checkWait(s)
  if($('autotimer'))$('autotimer').textContent=s.autoLeft?'Дальше через '+s.autoLeft+' с':''
@@ -345,7 +347,7 @@ function game(){
  root.innerHTML=`<div class="sheet narrow"><h1>🏆 Итоги игры</h1>${tournament(s)}${s.credits.length?`<div class="cinema"><small>★ ТИТРЫ ВЕЧЕРА ★</small><div id="reel">${reel(s)}</div><details><summary>Все достижения</summary>${s.credits.map(c=>`<section><b>${c.title}</b><h2>${esc(c.names)}</h2><small>${c.detail}</small></section>`).join('')}</details></div>`:''}<p>${comic?'Проданные копии':mode==='phone'?'Кубки за лучшие рисунки':'Очки за игру'}</p><div>${rank.map(p=>`<div class="rank spread"><b>${p.points>0&&p.points===rank[0].points?'👑 ':''}${faces[p.face]} ${esc(p.name)}</b><b>${p.points}</b></div>`).join('')}</div> ${honors(s)}${s.titles?'<h2>Скачать альбомы</h2>'+s.titles.map((title,i)=>`<button onclick="send('album',{index:${i}})">↓ ${esc(title)}${s.decisions?' · '+resultLabel(s.decisions[i]):''}</button>`).join(''):''}${s.host?'<button class="primary" onclick="send(\'reset\')">Ещё партия</button>':'<p>Ведущий может открыть новую партию</p>'}</div>`;return
  }
  let [ico,label]=types[mode]
- root.innerHTML=`<div class="spread"><b class="badge">${ico} ${label} · ${s.turn} / ${s.limit}</b>${s.left?'<b class="time" id="time"></b>':''}</div><div class="stack" id="task"></div><div class="row" id="players"></div>`
+ root.innerHTML=`<div class="spread"><b class="badge">${ico} ${label} · ${s.turn} / ${s.limit}</b>${s.left?'<b class="time" id="time"></b>':s.unlimited?'<b class="chip">∞ Без таймера</b>':''}</div><div class="stack" id="task"></div><div id="waitingList"></div><div class="row" id="players"></div>`
  let pane=$('task')
  if(s.playlist)pane.insertAdjacentHTML('beforebegin',`<small>Турнир · Игра ${s.track.length+1} из ${s.playlist.length}</small>`)
  if(s.phase==='event'){playEvent(s,pane);return}
@@ -357,7 +359,7 @@ function game(){
  ${s.full?`<div class="spread"><b>${comic?'Купите выпуск на телефоне':'Выберите любимый этап на телефоне'}</b><span id="votes"></span><button class="ghost" onclick="save(state.pages)">↓ PNG</button></div>`:''}
  ${mode==='bot'?'<p>Три догадки Кляксы в порядке уверенности</p>':''}
  <div class="grid">${s.pages.map((p,i)=>`<div class="sheet leaf"><div class="spread"><b>${i+1}. ${esc(p.who)}</b>${show&&comic?`<span>${unit} <b data-stars="${i}"></b></span>`:(mode==='bot'?'+'+p.stars:'')}</div>${p.line?'<h2>'+esc(p.line)+'</h2>':''}${p.pic?'<img class="art" src="'+p.pic+'">':!p.line?'<p>Чистый лист</p>':''}
- ${s.full&&!s.host&&p.who!==s.me&&(!comic||i===0)?`<button class="${s.vote===i?'yellow':''}" onclick="send('submit',{vote:${i}})">${s.vote===i?'✓ ':''}${comic?'Купить выпуск':'Вручить кубок'}</button>`:''}</div>`).join('')}</div>`
+ ${s.full&&!s.host&&p.who!==s.me&&(!comic||i===0)?`<button class="${s.vote===i?'yellow':''}" onclick="send('submit',{vote:${i}})">${s.vote===i?'✓ ':''}${comic?'Купить выпуск':'Отдать голос'}</button>`:''}</div>`).join('')}</div>`
  if(show&&(!s.full||s.host)) pane.lastElementChild.lastElementChild.scrollIntoView({block:'nearest'})
  if(show&&s.full&&!s.host&&s.vote!=null)document.querySelector('.leaf .yellow')?.scrollIntoView({block:'center'})
  if(show&&s.host&&s.pages.length>2)pane.insertAdjacentHTML('beforeend',onward(s.full?'Завершить показ':'Следующий кадр'))
@@ -466,7 +468,7 @@ async function save(pages){
  }
  paper.toBlob(blob=>{let a=document.createElement('a');a.download='Шалопуты-'+Date.now()+'.png';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})
 }
-</script><script src="/more.js"></script><script src="/pairs.js"></script><script src="/arcade.js"></script><script src="/midnight.js"></script><script src="/masks.js"></script><script src="/spotlight.js"></script><script>
+</script><script src="/more.js"></script><script src="/pairs.js"></script><script src="/arcade.js"></script><script src="/midnight.js"></script><script src="/masks.js"></script><script src="/spotlight.js"></script><script src="/evening.js"></script><script>
 async function openStage(){
  if(host&&location.hostname==='127.0.0.1'){
   for(const file of ['studio','control'])await new Promise(resolve=>{

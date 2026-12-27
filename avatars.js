@@ -49,6 +49,20 @@ function makeMask(n){
  return `<svg class="pal" style="--lag:-${(n*.71).toFixed(2)}s;--tempo:${3+(n%5)*.37}s" viewBox="0 0 100 100" role="img" aria-label="${maskNames[n]}" stroke-linejoin="round" stroke-linecap="round"><title>${maskNames[n]}</title>${dot(50,51,46,sky)}<g class="palMove"><g class="palEar">${topper}</g>${path(outline)}${mask}${pair(dot(25,62,4,'#ff799380'))}<g class="palEyes">${eyes}</g>${mouth}${detail}</g></svg>`
 }
 const faces=maskNames.map((_,n)=>makeMask(n))
+const littleBand=[
+ ['Пельмеш','с', '#ff9374','#fff0c4','M12 61Q7 42 21 41Q21 27 33 31Q39 16 49 27Q59 15 66 30Q82 24 80 40Q95 41 88 64Q80 82 50 82T12 61Z','M21 51Q48 23 79 51'],
+ ['Тостер Пётр','!', '#c7b5ff','#e89d50','M21 77V45C-5 12 105 12 79 45V77Q50 89 21 77Z','M29 70V40Q50 25 71 40V70Z'],
+ ['Кактусик','✦','#ffda7c','#70d499','M32 84V65Q7 63 10 38Q17 30 22 42L30 49V33A20 20 0 0 1 70 33V52L79 42Q81 27 90 38Q97 64 68 69V84Z','M30 35L23 26M46 18L41 6M66 27L78 15'],
+ ['Мистер Облако','!', '#76b4ff','#fff','M17 76C1 70 7 39 24 42C16 9 57 11 61 30C78 15 95 39 82 51C106 73 78 87 61 77Q45 95 17 76Z','M25 25L17 16M74 24L81 12'],
+ ['Сыр Борис','о','#ffaecb','#ffd844','M14 78V36L61 15L88 43V78Z','M14 36L88 43M31 31L40 28M54 33L67 29'],
+ ['Баклажанго','~','#9ce6ce','#bb8ae7','M47 25C27 26 34 41 15 57C-5 88 81 99 80 49Q77 23 47 25Z','M32 27L44 14L56 22L67 12L71 32L54 28L44 35Z'],
+ ['Капитан Желе','!','#96e0ff','#ff7a91','M15 68Q22 21 41 24H60Q80 24 85 68Q96 88 66 78Q50 92 37 78Q5 85 15 68Z','M32 34Q48 28 67 34'],
+ ['Носок судьбы','с','#f8c46c','#8ed8eb','M36 14H78V62Q78 86 31 84Q6 84 11 67Q12 56 36 53Z','M36 25H78M36 33H78M14 64L26 80']
+]
+littleBand.forEach(([name,lip,sky,tone,shape,seam],i)=>{
+ maskNames.push(name)
+ faces.push(`<svg class="pal" viewBox="0 0 100 100" style="--tempo:${2.1+i*.23}s;--lag:-${i*.32}s" role="img" aria-label="${name}" stroke="#241d43" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><title>${name}</title><circle cx="50" cy="50" r="46" fill="${sky}" stroke="none"/><g class="palMove"><path d="${shape}" fill="${tone}"/><path d="${seam}" fill="none" stroke-width="2.8"/><g class="palEyes">${[39,65].map(x=>`<circle cx="${x}" cy="52" r="9" fill="white"/><circle class="googly" cx="${x}" cy="52" r="4" fill="#241d43" stroke="none"/>`).join('')}</g><path d="M47 65Q52 ${i%2?59:74} 58 65" fill="none"/><path class="palEar" d="${i%2?'M47 64Q50 83 56 65Z':'M33 62h-6M70 62h6'}" stroke="#dc447d" fill="#ff7993"/></g></svg>`)
+})
 function pickMask(index){
  face=index
  $('palView').innerHTML=faces[face]
@@ -56,7 +70,7 @@ function pickMask(index){
  document.querySelectorAll('.faces button').forEach((el,i)=>{el.classList.toggle('on',i===face);el.setAttribute('aria-pressed',String(i===face))})
 }
 function dressingRoom(){
- return `<div class="dressing"><div id="palView">${faces[face]}</div><div><small>Ваш персонаж</small><h2 id="palName">${maskNames[face]}</h2></div><button type="button" class="ghost" onclick="pickMask((face+1+Math.floor(Math.random()*23))%24)">Случайный</button></div><div class="faces">${faces.map((art,i)=>`<button type="button" aria-pressed="${i===face}" class="${i===face?'on':''}" onclick="pickMask(${i})">${art}</button>`).join('')}</div>`
+ return `<div class="dressing"><div id="palView">${faces[face]}</div><div><small>Ваш персонаж</small><h2 id="palName">${maskNames[face]}</h2></div><button type="button" class="ghost" onclick="pickMask((face+1+Math.floor(Math.random()*(faces.length-1)))%faces.length)">Случайный</button></div><div class="faces">${faces.map((art,i)=>`<button type="button" aria-pressed="${i===face}" class="${i===face?'on':''}" onclick="pickMask(${i})">${art}</button>`).join('')}</div>`
 }
 const closet=document.createElement('style')
 closet.textContent=`
@@ -67,12 +81,14 @@ closet.textContent=`
 .faces button{min-width:0;padding:1px;display:grid;place-items:center;aspect-ratio:1}.faces .pal{width:100%;height:auto}.faces .on{background:#ffdf56;box-shadow:0 3px #241d43}
 .palEyes,.palMove,.palEar{transform-origin:50px 52px}
 @media(prefers-reduced-motion:no-preference){
+ .googly{animation:googly var(--tempo) var(--lag) infinite}
  .palEyes{animation:palBlink var(--tempo) var(--lag) infinite}
  .palMove{animation:palDance var(--tempo) var(--lag) ease-in-out infinite}
  .palEar{animation:palEars var(--tempo) var(--lag) ease-in-out infinite}
  .faces button:not(.on):not(:hover) .palMove,.faces button:not(.on):not(:hover) .palEar{animation:none}
  #palView .pal{animation:palPop .4s both}
 }
+@keyframes googly{0%,40%,100%{transform:translateX(-3px)}46%,80%{transform:translateX(3px)}}
 @keyframes palDance{0%,100%{transform:translateY(1px) rotate(-3deg)}50%{transform:translateY(-2px) rotate(4deg)}}
 @keyframes palBlink{0%,73%,79%,100%{transform:scaleY(1)}76%{transform:scaleY(.06)}}
 @keyframes palEars{0%,22%,34%,100%{transform:none}26%{transform:scale(1.09,.92)}30%{transform:scale(.97,1.05)}}

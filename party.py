@@ -1,3 +1,8 @@
+import sys
+if __name__=='__main__' and sys.argv[1:]==['--apply-release']:
+ from patches import switch
+ switch()
+ raise SystemExit
 from collections import Counter
 import os
 os.environ['OPENBLAS_NUM_THREADS']='1'
@@ -21,7 +26,10 @@ from answers import scene
 from afterhours import night_movies
 from awards import Festival
 from trivia import section_counts
+from evening import Scrapbook,trophy,waiting
+from patches import updates
 festival=Festival()
+party_roll=Scrapbook()
 
 home=Path(__file__).parent
 studio=zipfile.ZipFile(home/'studio.zip')
@@ -52,7 +60,7 @@ urls=[]
 doors=[]
 shared_slot=0
 seats={}
-room=dict(mode='phone',songInput=False,adult=False,friends=False,flavours=({'jukebox':library} if len(records({'adult':False}))>=4 else {}),maskTopic=mask_topics[0],maskCap=10,forehead=False,art=int(os.getenv('RISOVKA_ART','75')),write=30,hard=False,custom=True,fade=False,finite=False,pen=False,rounds=1,count=10,heat=3,topic="Все темы",subtopic="",typed=False,automatic=False,playlist=["quiz","meme","near","bluff","quip"])
+room=dict(mode='phone',untimed=False,reactions=True,region='all',movieText=False,songInput=False,adult=False,friends=False,flavours=({'jukebox':library} if len(records({'adult':False}))>=4 else {}),maskTopic=mask_topics[0],maskCap=10,forehead=False,art=int(os.getenv('RISOVKA_ART','75')),write=30,hard=False,custom=True,fade=False,finite=False,pen=False,rounds=1,count=10,heat=3,topic="Все темы",subtopic="",typed=False,automatic=False,playlist=["quiz","meme","near","bluff","quip"])
 minimum=dict(phone=3,comic=2,stage=2,bot=1,quiz=1,smart=2,bluff=2)
 minimum.update({name:info[2] for name,info in shows.items()})
 minimum["party"]=1
@@ -70,6 +78,7 @@ class Table(Arena,FestivalGames):
   s.start_leg()
  def start_leg(s):
   s.points={k:0 for k in seats}
+  s.snapshots=[]
   s.turn=0;s.limit=0;s.hands={};s.deck=[];s.books=[];s.auto_wait=0
   s.autotime=0
   s.config=room if not s.queue else dict(room,mode=s.queue[len(s.track)],rounds=1,count=3,typed=False,heat=1,subtopic='',topic=MIX if s.queue[len(s.track)]=='bluff' else 'Все темы')
@@ -88,6 +97,7 @@ class Table(Arena,FestivalGames):
   shift=1 if s.kind=='phone' and s.turn==s.size else s.turn
   return s.books[(s.order.index(key)-shift)%s.size]
  def open(s,phase,seconds=0):
+  if phase=='end':party_roll.seal(s,seats)
   if phase=='end' and s.queue:
    final=len(s.track)+1==len(s.queue)
    scale=200 if final else 100
@@ -95,11 +105,13 @@ class Table(Arena,FestivalGames):
    for k,row in zip(sorted(seats,key=s.points.get,reverse=True),rating):s.totals[k]+=row['award']
    s.track.append(dict(game=s.kind,ranking=rating))
    s.points={k:s.totals[k] for k in seats}
-   if final:s.kind='party';s.config=room
+   if final:s.kind='party';s.config=room;party_roll.crown(s.points)
    else:phase='interval'
   if phase=='end':s.credits=festival.finish(s,seats)
   s.phase=phase;s.stamp=secrets.token_hex(6)
-  s.deadline=clock()+seconds if seconds else 0
+  fixed=phase=='exact' or phase=='event' and (s.stagecard.get('timed') or s.stagecard['action'] in ('flash','brace','slither','reveal'))
+  s.unlimited=bool(seconds and s.config.get('untimed') and not fixed)
+  s.deadline=clock()+seconds if seconds and not s.unlimited else 0
   s.autotime=clock()+ (16 if phase in ('unmask','interval') else 10) if not seconds and phase!='end' else 0
   s.done=set();s.drafts={};s.ballots={};s.feed=[]
  def step(s):
@@ -170,9 +182,18 @@ class Table(Arena,FestivalGames):
    personal=set(s.ballots)
    if s.phase=='prize':
     if not s.ready() and clock()<s.deadline:return
-    pictures=[i for i,page in enumerate(s.books[s.turn]) if page['pic']]
-    if pictures:
-     for absent in s.voters()-s.ballots.keys():s.ballots[absent]=random.choice(pictures)
+    group=s.books[s.turn]
+    winner=trophy(group,s.ballots,seats)
+    for k in personal:festival.tally[k]['votes']+=1
+    s.verdict['winner']=None
+    if winner is not None:
+     leaf=group[winner]
+     s.verdict.update(winner=leaf['who'],support=leaf['stars'])
+     leaf['cup']=True
+     owner=next(k for k in seats if seats[k]['name']==leaf['who'])
+     s.points[owner]+=1
+     festival.tally[owner]['fans']=max(festival.tally[owner]['fans'],leaf['stars'])
+    s.ballots={}
    elif s.reveal<len(s.books[s.turn]):
     s.reveal+=1;s.next_at=clock()+3;return
    for voter,vote in s.ballots.items():
@@ -187,6 +208,7 @@ class Table(Arena,FestivalGames):
   elif s.phase=='live':
    if s.entry(s.artist)['pic']:festival.tally[s.artist]['art']+=1
    s.outcome=[dict(s.entry(s.artist),line=s.goal)]
+   s.snapshots.extend(s.outcome)
    s.open('review');return
   elif s.phase=='draw' and s.kind=='bot':
    s.outcome=[]
@@ -197,6 +219,7 @@ class Table(Arena,FestivalGames):
     festival.tally[key]['art']+=int(bool(leaf['pic']))
     s.points[key]+=bonus
     s.outcome.append(dict(leaf,line=answer,stars=bonus))
+    s.snapshots.append(dict(leaf,line=s.goal))
    s.open('review');return
   elif s.phase!='review':
    for key in seats:
@@ -222,7 +245,8 @@ class Table(Arena,FestivalGames):
   if s.phase=='event' and s.stagecard['action']=='slither' and s.ring.roll():s.cue();return
   if s.autotime and room['automatic'] and clock()>=s.autotime:
    if s.phase!='show' or s.reveal==len(s.books[s.turn]):s.advance();return
-  if s.deadline and clock()>=s.deadline:s.advance()
+  if s.phase=='prize' and s.unlimited and s.ready():s.advance()
+  elif s.deadline and clock()>=s.deadline:s.advance()
   if s.phase=='show' and clock()>=s.next_at and s.reveal<len(s.books[s.turn]):s.advance()
  def play(s,key,data):
   line=' '.join(str(data.get('line','')).split())[:110]
@@ -243,13 +267,14 @@ class Table(Arena,FestivalGames):
    idx=data.get('vote')
    if type(idx)!=int or not 0<=idx<len(pages):return
    if pages[idx]['who']!=seats[key]['name'] and s.kind=='comic' and idx==0 or s.phase=='prize' and pages[idx]['pic']:s.ballots[key]=idx
+   if s.phase=='prize' and s.unlimited and s.ready():s.advance()
    return
-  if key in s.done or not s.deadline and s.phase!='guess':return
+  if key in s.done or s.phase not in ('draw','story','pick','guess','live'):return
   if s.phase=='guess' and data.get('finish') and not line:return 'Напишите догадку'
   if s.phase=='live' and key!=s.artist:
    if not line:return
    if scene(line,s.goal):
-    bonus=20+round(80*max(0,s.deadline-clock())/room['art'])
+    bonus=100 if s.unlimited else 20+round(80*max(0,s.deadline-clock())/room['art'])
     festival.tally[key]['hits']+=1
     festival.tally[s.artist]['muse']+=1
     s.points[key]+=bonus;s.points[s.artist]+=30;s.done.add(key)
@@ -267,6 +292,14 @@ class Table(Arena,FestivalGames):
  def view(s,key,host):
   result=dict(phase=s.phase,stamp=s.stamp,room=s.config,host=host,me=seats.get(key,{}).get('name'),turn=s.turn+1,limit=s.limit,
    left=max(0,int(s.deadline-clock()+.99)),players=[dict(name=p['name'],face=p['face'],points=s.points.get(k,0),ready=k in s.done or k in s.ballots,offline=clock()-p['seen']>10) for k,p in seats.items()])
+  if host or key in seats:
+   pending=waiting(s)
+   top=max(s.points.values(),default=0)
+   for k,p in zip(seats,result['players']):
+    p['waiting']=k in pending
+    p['crown']=k in party_roll.champions if not top or s.phase in ('lobby','end') else s.points.get(k)==top
+   result.update(albumFull=party_roll.full,gallery=len(party_roll.index),cheers=party_roll.recent() if s.config['reactions'] else [],unlimited=getattr(s,'unlimited',False))
+   if host and s.phase=='lobby':result['update']=updates.status()
   result['remote']=bool(seats.get(key,{}).get('director')) and not host
   result['director']=next((p['name'] for p in seats.values() if p.get('director')),None)
   if s.queue:result.update(track=s.track,playlist=s.queue)
@@ -308,7 +341,7 @@ class Table(Arena,FestivalGames):
     result.update(pages=[dict(who=p['who'],pic=p['pic'],index=i) for i,p in enumerate(album) if p['pic']],votes=list(s.ballots.values()))
    else:
     result.update(words=[dict(who=p['who'],line=p['line']) for p in (album[0],album[-1])],votes=[None]*len(s.ballots))
-   if s.phase!='exact':result.update(skip=s.ready(),eligible=len(s.voters()))
+   if s.phase!='exact':result.update(skip=s.ready() or s.phase=='prize' and s.unlimited,eligible=len(s.voters()))
   if s.phase=='show':
    result.update(pages=s.books[s.turn][:s.reveal],full=s.reveal==s.size,vote=s.ballots.get(key),votes=list(s.ballots.values()))
   if s.phase=='end' and s.kind in ('phone','comic'):
@@ -345,6 +378,8 @@ def lan_only():
   if not any(d.accepts(visitor,destination) for d in doors):abort(403)
  if request.headers.get('Sec-Fetch-Site')=='cross-site' and request.method=='POST':abort(403)
 
+@app.get('/evening.js')
+def extras_ui():return send_file(home/'evening.js',max_age=0)
 @app.get('/avatars.js')
 def avatar_client():return send_file(home/'avatars.js',max_age=0)
 @app.get('/booth/<code>')
@@ -414,12 +449,19 @@ def play():
  with lock:
   table.tick()
   if key in seats:seats[key]['seen']=clock()
+  if action=='gallery' and (host or key in seats):
+   offset=data.get('offset',0)
+   return party_roll.chapter(offset if type(offset)==int and offset>=0 else 0)
+  if action=='react' and key in seats and room['reactions']:party_roll.react(seats[key],data.get('code'))
+  if action=='update' and host and table.phase=='lobby':updates.install()
+  if action=='checkVersion' and host and table.phase=='lobby':updates.check()
+  if action=='start' and updates.busy:return dict(error='Идёт установка обновления')
   if action=='join' and key not in seats:
    name=' '.join(str(data.get('name','')).split())[:18]
    if table.phase!='lobby':return dict(error='Игра уже идёт. Дождитесь лобби.')
    if len(seats)>=16:return dict(error='Все места заняты')
    if not re.fullmatch('[a-f0-9]{32}',key) or not name or any(p['name'].lower()==name.lower() for p in seats.values()):return dict(error='Выберите другое имя')
-   seats[key]=dict(name=name,face=int(data.get('face',0))%24,seen=clock())
+   seats[key]=dict(name=name,face=int(data.get('face',0))%32,seen=clock())
    festival.identify(key,name,seats[key]['face'],str(data.get('previousName') or '')[:18].strip())
   if action=='leave' and table.phase=='lobby':seats.pop(key,None)
   if host and action=='shareNetwork' and table.phase=='lobby' and data.get('url') in urls:
@@ -463,7 +505,11 @@ def play():
     if room['maskTopic'] not in (*mask_topics,extra_shelf(room)):room['maskTopic']=mask_topics[0]
     for prop in room:
      if prop in ('adult','friends','flavours'):continue
+     if prop not in edits:continue
      val=edits.get(prop)
+     if prop=='region':
+      if val in ('all','world','home'):room[prop]=val
+      continue
      if prop=='playlist' and isinstance(val,list):
       room[prop]=list(dict.fromkeys(k for k in val if isinstance(k,str) and k in minimum and k!='party'))[:12]
      elif prop=='maskTopic':room[prop]=val if val in mask_topics or val and val==extra_shelf(room) else room[prop]
@@ -472,7 +518,7 @@ def play():
      elif prop=='topic' and val=='Свои вопросы' and festival.packs.get('quiz'):room[prop]=val
      elif prop=='topic' and val and val==night_movies(room) and room['mode']=='quiz':room[prop]=val
      elif prop=='topic' and val in ['Все темы','Поп-микс',MIX,*boxes,*shelves]:room[prop]=val
-     elif prop=='count':room[prop]=max(1,min(30 if edits.get('mode',room['mode'])=='quiz' else 20,int(val or 10)))
+     elif prop=='count':room[prop]=max(1,min(30 if edits.get('mode',room['mode']) in ('quiz','badtake') else 20,int(val or 10)))
      elif prop=='heat':room[prop]=max(1,min(5,int(val or 3)))
      elif type(room[prop])==bool:room[prop]=bool(val)
      elif type(val)==int:room[prop]=max(1,min(30 if edits.get('mode',room['mode'])=='jukebox' else 10,val)) if prop=='rounds' else max(10,min(300,val))
@@ -505,7 +551,7 @@ def play():
     issue=table.play(key,data)
     if issue:return dict(error=issue)
    if action=='album' and table.phase=='prize' and (host or key in seats):return dict(album=table.books[table.turn])
-   if action=='album' and table.phase=='end' and table.kind in ('phone','comic'):return dict(album=table.books[int(data['index'])])
+   if action=='album' and (host or key in seats) and table.phase=='end' and table.kind in ('phone','comic') and type(data.get('index'))==int and 0<=data['index']<len(table.books):return dict(album=table.books[data['index']])
   snapshot=table.view(key,host)
   if urls and not host and table.phase=='lobby':
    portal=request.host_url.rstrip('/')
@@ -531,7 +577,10 @@ if __name__=='__main__':
  local=f'http://127.0.0.1:{port}/#{master}'
  server=make_server('0.0.0.0',port,app,threaded=True)
  print('SHALOPUTY  |  Admin:',local,'\nWi-Fi:',*urls,'\nKeep this window open. Ctrl+C to stop.',flush=True)
- if not os.getenv('PARTY_TEST'):webbrowser.open(local)
+ if not os.getenv('PARTY_TEST'):
+  updates.boot(server)
+  webbrowser.open(local)
+ elif os.getenv('SHALOPUTY_READY'):updates.confirm()
  server.serve_forever()
 
 
