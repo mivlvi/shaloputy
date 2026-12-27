@@ -49,6 +49,8 @@ app.config['MAX_CONTENT_LENGTH']=1600000
 lock=threading.RLock()
 master=secrets.token_urlsafe(24)
 urls=[]
+doors=[]
+shared_slot=0
 seats={}
 room=dict(mode='phone',songInput=False,adult=False,friends=False,flavours=({'jukebox':library} if len(records({'adult':False}))>=4 else {}),maskTopic=mask_topics[0],maskCap=10,forehead=False,art=int(os.getenv('RISOVKA_ART','75')),write=30,hard=False,custom=True,fade=False,finite=False,pen=False,rounds=1,count=10,heat=3,topic="Все темы",subtopic="",typed=False,automatic=False,playlist=["quiz","meme","near","bluff","quip"])
 minimum=dict(phone=3,comic=2,stage=2,bot=1,quiz=1,smart=2,bluff=2)
@@ -272,6 +274,8 @@ class Table(Arena,FestivalGames):
   if host:
    if s.phase=='lobby':result.update(packs=festival.packs,history=festival.past,editable=[*material,'quiz'])
    result['urls']=urls
+   result['networks']=[door.caption for door in doors]
+   result['sharedSlot']=shared_slot
    if s.phase in ('end','lobby'):result.update(chart=festival.chart,saved=festival.saved)
   if s.phase=='end':result['credits']=s.credits
   if not host and key not in seats:return result
@@ -334,7 +338,11 @@ class Table(Arena,FestivalGames):
 table=Table()
 @app.before_request
 def lan_only():
- if not ipaddress.ip_address(request.remote_addr).is_private:abort(403)
+ visitor=ipaddress.ip_address(request.remote_addr)
+ if not visitor.is_private:
+  channel=request.environ.get('werkzeug.socket')
+  destination=channel.getsockname()[0] if channel else None
+  if not any(d.accepts(visitor,destination) for d in doors):abort(403)
  if request.headers.get('Sec-Fetch-Site')=='cross-site' and request.method=='POST':abort(403)
 
 @app.get('/avatars.js')
@@ -398,7 +406,7 @@ def qr(slot):
  return send_file(img,mimetype='image/png',max_age=0)
 @app.post('/play')
 def play():
- global table
+ global table,shared_slot
  data=request.get_json()
  key=str(data.get('key',''))
  host=request.remote_addr=='127.0.0.1' and data.get('host')==master
@@ -414,6 +422,8 @@ def play():
    seats[key]=dict(name=name,face=int(data.get('face',0))%24,seen=clock())
    festival.identify(key,name,seats[key]['face'],str(data.get('previousName') or '')[:18].strip())
   if action=='leave' and table.phase=='lobby':seats.pop(key,None)
+  if host and action=='shareNetwork' and table.phase=='lobby' and data.get('url') in urls:
+   shared_slot=urls.index(data['url'])
   if host and action=='director' and table.phase=='lobby':
    target=data.get('name')
    if target is not None and not any(p['name']==target for p in seats.values()):return dict(error='Игрок вышел из лобби')
@@ -499,25 +509,15 @@ def play():
   snapshot=table.view(key,host)
   if urls and not host and table.phase=='lobby':
    portal=request.host_url.rstrip('/')
-   door=urls.index(portal) if portal in urls else 0
+   door=urls.index(portal) if portal in urls else shared_slot
    snapshot['invite']=dict(url=urls[door],image='/qr/'+str(door))
   return snapshot
-
-def _lan_doors():
- if sys.platform=='win32':
-  try:return socket.gethostbyname_ex(socket.gethostname())[2]
-  except OSError:return []
- import psutil
- live=psutil.net_if_stats()
- return [entry.address for device,entries in psutil.net_if_addrs().items()
-         if device in live and live[device].isup
-         for entry in entries if entry.family==socket.AF_INET
-         and not ipaddress.ip_address(entry.address).is_link_local]
 
 if __name__=='__main__':
  logging.getLogger('werkzeug').setLevel(logging.ERROR)
  port=int(os.getenv('PARTY_PORT','8787'))
- addresses=_lan_doors()
+ from lan_seats import invitations
+ doors=invitations(os.getenv('SHALOPUTY_IP'))
  probe=socket.socket()
  while True:
   try:
@@ -527,8 +527,7 @@ if __name__=='__main__':
    port+=1
    if port>8999:raise
  probe.close()
- urls=[f'http://{ip}:{port}' for ip in sorted(set(addresses),key=lambda a:(a!=os.getenv('SHALOPUTY_IP'),not a.startswith('192.168.'))) if not ip.startswith('127.')]
- urls=urls or [f'http://127.0.0.1:{port}']
+ urls=[f'http://{door.address}:{port}' for door in doors]
  local=f'http://127.0.0.1:{port}/#{master}'
  server=make_server('0.0.0.0',port,app,threaded=True)
  print('SHALOPUTY  |  Admin:',local,'\nWi-Fi:',*urls,'\nKeep this window open. Ctrl+C to stop.',flush=True)

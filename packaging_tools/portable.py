@@ -19,7 +19,7 @@ import party
 def _notices(folder):
     folder.mkdir()
     packages = 'Flask Werkzeug Jinja2 MarkupSafe itsdangerous click blinker numpy Pillow qrcode'
-    for label in (packages + (' colorama' if windows else ' psutil')).split():
+    for label in (packages + (' colorama psutil' if windows else ' psutil')).split():
         dist = distribution(label)
         found = [part for part in dist.files if part.name.lower().startswith(('license','copying')) and '.dist-info/' in str(part)]
         assert found, label
@@ -43,7 +43,10 @@ def _assemble(folder):
 
 {start}. Оставьте окно сервера открытым.
 Если браузер не открылся, скопируйте в него ссылку Admin на этом компьютере.
-Подключите телефоны к тому же роутеру и отсканируйте QR-код на экране.
+Нажмите «Играть на этом ПК», чтобы войти игроком в отдельной вкладке.
+Гостям отправьте ссылку из лобби или покажите QR-код. Для игры через VPN
+подключите сеть до старта сервера и выберите её в списке адресов.
+Ссылку Admin оставьте у себя.
 Выберите игру и нажмите «Начать игру». Остановить сервер можно сочетанием Ctrl+C.
 
 Для режима «Узнай трек на слух» положите свои песни в папку «Музыка».

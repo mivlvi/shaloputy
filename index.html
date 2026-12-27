@@ -32,6 +32,13 @@
 .tug{background:#4387ff;border:3px solid white;border-radius:20px;overflow:hidden}
 #redZone{background:#ff345b;width:50%;height:18px;transition:width .25s;border-right:3px solid white}
 .chapters{display:flex;flex-direction:column;align-items:stretch;gap:6px;border-radius:14px;padding:12px;background:#eeeaff;min-width:0}.chapters select,#director{width:100%;min-width:0;font:inherit}.chapters select{font-weight:700}
+.entryPanel small{display:block;line-height:1.35;margin:8px 0}
+.entryPanel select,.entryPanel input{display:block;width:100%;min-width:0;margin:6px 0 10px;font-size:15px;text-align:center}
+.entryPanel label{display:block;margin-top:16px}
+#localSeat{display:block;background:#b9f4d0;color:#242039;text-decoration:none;padding:12px 4px;border:2px solid;border-radius:14px;box-shadow:2px 3px;font-weight:900}
+#localSeat:hover{background:#98e9bd}
+.inviteActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.inviteActions button{padding:9px 3px;font-size:14px;overflow-wrap:anywhere}
 </style>
 <style>
 #inviteCard{color:var(--ink);width:min(390px,94vw);max-height:94dvh;padding:16px;border:3px solid var(--ink);border-radius:24px;box-shadow:5px 6px var(--ink);background:#f7f5ff;text-align:center}
@@ -46,7 +53,7 @@
 </style>
 <dialog id="inviteCard" aria-labelledby="inviteTitle"><div class="stack">
 <div class="spread"><h2 id="inviteTitle">Пригласить в игру</h2><button aria-label="Закрыть" onclick="$('inviteCard').close()">✕</button></div>
-<span>Подключитесь к той же сети Wi-Fi и наведите камеру на код</span>
+<span>Откройте ссылку или отсканируйте код в общей сети Wi-Fi или VPN.</span>
 <img id="guestCode" alt="QR-код для входа в Шалопуты">
 <input readonly aria-label="Ссылка на игру" id="guestLink" onclick="this.select()">
 <div class="row"><button id="copyGuest" onclick="copyPortal()">Копировать ссылку</button><button class="yellow" id="sendGuest" onclick="sendPortal()">Поделиться</button></div>
@@ -155,7 +162,7 @@ function chain(s){
  <div class="grid">${pics.map((p,n)=>`<div class="sheet leaf"><div class="spread"><b>${n+1}. ${esc(p.who)}</b><span>🏆 <b data-stars="${p.index}"></b></span></div><img class="art" src="${p.pic}">
  ${!s.host?`<button class="${s.vote===p.index?'yellow':''}" onclick="send('submit',{vote:${p.index}})">${s.vote===p.index?'✓ Выбрано':'Вручить кубок'}</button>`:''}</div>`).join('')}</div>`
 }
-const host=location.hash.slice(1),key=localStorage.risoKey||(localStorage.risoKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''))
+const host=location.hash.slice(1),key=host&&location.hostname==='127.0.0.1'?'':localStorage.risoKey||(localStorage.risoKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''))
 let state={},last='',face=localStorage.risoFace==null?Math.floor(Math.random()*faces.length):Math.abs(parseInt(localStorage.risoFace)||0)%faces.length,queue=Promise.resolve(),warn,slot=0,paint=null,stale=false,work=false
 function note(msg){$('toast').textContent=msg;clearTimeout(warn);warn=setTimeout(()=>$('toast').textContent='',3200)}
 function send(action='',extra={}){
@@ -180,7 +187,7 @@ function roster(){
 }
 let shareShot
 function inviteGuests(){
- const {url,image}=state.invite
+ const {url,image}=state.host?{url:state.urls[slot],image:'/qr/'+slot}:state.invite
  shareShot=null
  $('guestLink').value=url
  $('guestCode').src=$('saveGuest').href=image
@@ -189,27 +196,55 @@ function inviteGuests(){
  $('inviteCard').showModal()
  if(navigator.share&&navigator.canShare&&window.File){
   fetch(image).then(reply=>reply.ok?reply.blob():null).then(blob=>{
-   if(!blob||blob.type!=='image/png')return
+   if(!blob||blob.type!=='image/png'||$('guestLink').value!==url)return
    const card=new File([blob],'Шалопуты-QR.png',{type:'image/png'})
    if(navigator.canShare({files:[card]}))shareShot=card
   }).catch(()=>{})
  }
 }
 async function sendPortal(){
- const parcel={title:'Шалопуты',text:'Заходи в «Шалопуты» по нашей сети Wi-Fi!',url:$('guestLink').value}
+ const parcel={title:'Шалопуты',text:'Заходи в «Шалопуты» по нашей сети или VPN!',url:$('guestLink').value}
  if(shareShot&&navigator.canShare({...parcel,files:[shareShot]}))parcel.files=[shareShot]
  try{await navigator.share(parcel)}
  catch(issue){if(issue.name!=='AbortError')$('portalTip').textContent='Сохраните код и отправьте его из галереи или скопируйте ссылку.'}
 }
-async function copyPortal(){
- const field=$('guestLink')
+async function copyPortal(desk=false){
+ const field=desk?$('link'):$('guestLink')
  let copied=false
  try{await navigator.clipboard.writeText(field.value);copied=true}
  catch{
   field.focus();field.select();field.setSelectionRange(0,field.value.length)
   try{copied=document.execCommand('copy')}catch{}
  }
+ if(desk)return note(copied?'Ссылка скопирована!':'Нажмите Ctrl+C или ⌘C, чтобы скопировать ссылку.')
  $('portalTip').textContent=copied?'Ссылка скопирована!':'Выделите ссылку и выберите «Скопировать».'
+}
+async function shareDesk(){
+ if(!navigator.share)return inviteGuests()
+ try{await navigator.share({title:'Шалопуты',text:'Заходи в игру по нашей сети или VPN!',url:state.urls[slot]})}
+ catch(issue){if(issue.name!=='AbortError')inviteGuests()}
+}
+function invitationPanel(){
+ slot=state.sharedSlot||0
+ const networks=state.urls.map((url,i)=>`<option value="${i}" ${i===slot?'selected':''}>${esc(state.networks?.[i]||'Сеть')} · ${esc(new URL(url).hostname)}</option>`).join('')
+ const offline=new URL(state.urls[slot]).hostname==='127.0.0.1'
+ return `<section class="sheet center entryPanel">
+ <h2>Вход в игру</h2>
+ <a id="localSeat" target="_blank" rel="noopener noreferrer" href="/">🎮 Играть на этом ПК ↗</a>
+ <small>Откроется вкладка игрока. Оставьте эту вкладку ведущему.</small>
+ ${offline?'<p>Подключитесь к Wi-Fi или VPN и перезапустите сервер для игры с друзьями.</p>':''}
+ <div ${offline?'hidden':''}>
+ <label>Сеть для гостей<select id="doorway" onchange="pickDoor(this.selectedIndex)">${networks}</select></label>
+ <input id="link" aria-label="Гостевая ссылка" readonly onclick="this.select()">
+ <div class="inviteActions"><button onclick="copyPortal(true)">Копировать ссылку</button><button class="yellow" onclick="shareDesk()">Поделиться</button></div>
+ <img id="qr" class="qr" alt="QR-код для входа в игру">
+ <small>Друзья могут войти с ПК или телефона в той же сети или VPN.</small>
+ </div></section>`
+}
+function pickDoor(index){
+ slot=index
+ address()
+ send('shareNetwork',{url:state.urls[index]})
 }
 function guest(){
  root.innerHTML=`<form class="sheet narrow center" onsubmit="event.preventDefault();join()"><h1>Кто играет?</h1><input id="name" maxlength="18" placeholder="Ваше имя" required value="${esc(localStorage.risoName)}">${dressingRoom()}<button class="primary wide">Войти в игру</button><p id="count"></p></form>`
@@ -233,12 +268,12 @@ function lobby(){
  if(!state.host&&!state.remote){root.innerHTML=`<div class="stack narrow"><div class="sheet center" style="background:${color}"><h1>${ico} ${title}</h1><p>${desc}</p><b>Ведущий скоро начнёт игру</b></div>${players}<button onclick="send('leave')">Сменить имя или аватар</button></div>`;return}
  root.innerHTML=`<div class="layout"><div class="stack"><div class="sheet"><div class="spread"><h2>Во что играем?</h2><button class="yellow ghost" onclick="lane='Все';headCount='any';adjust('mode','party')">🏆 Собрать турнир</button></div>${filters()}<div class="modes">${Object.entries(types).map(([id,[icon,label,n,shade]])=>`<button data-game="${id}" class="mode ${id===r.mode?'on':''}" style="background:${shade}" onclick="adjust('mode','${id}')"><span class="icon">${icon}</span><div><b>${label}</b><small>${duets.includes(id)?'2–4 игрока':n+'–16 игроков'}</small></div></button>`).join('')}</div></div>
  <div class="sheet center" id="pickHint" hidden>Выберите игру из списка выше</div><div class="sheet" id="modeSetup"><div class="spread"><h2>${ico} ${title}</h2><label><input type="checkbox" ${r.automatic?'checked':''} onchange="adjust('automatic',this.checked)">Автопереход</label></div><p>${desc}</p>${flavourUI(r)}${games[r.mode]||r.mode==='party'?configureExtras(r,timing):mental(r.mode)?brainRules(r,timing):`<div class="options">${timing('art','Рисунок',[20,30,45,60,75,90,120,180])}${r.mode==='phone'?'':r.mode==='comic'?timing('write','Текст',[10,15,20,30,45,60]):timing('rounds',r.mode==='stage'?'Кругов':'Раундов',[1,2,3,4,5,6,8,10])}</div><div class="options">${Object.entries({...(r.mode==='phone'||r.mode==='stage'?{hard:'Сложные слова',custom:'Свои слова'}:{}),fade:'Невидимые чернила',finite:'Лимит краски',pen:'Без ластика'}).map(([id,label])=>`<label><input type="checkbox" ${r[id]?'checked':''} onchange="adjust('${id}',this.checked)">${label}</label>`).join('')}</div>`}<button id="start" class="primary" onclick="send('start',{room:state.room})"></button></div>${r.mode==='bot'?'<small>Клякса обучен на 30 категориях Google Quick, Draw! Dataset · CC BY 4.0 · локальная модель</small>':''}</div>
- ${state.remote?`<div class="stack">${players}<button class="ghost" onclick="send('leave')">Выйти из лобби</button></div>`:`<div class="stack"><div class="sheet center"><h2>Вход с телефона</h2><p>Подключитесь к той же сети Wi-Fi и наведите камеру</p><img id="qr" class="qr"><b id="link"></b>${state.urls.length>1?'<button class="ghost" onclick="slot=(slot+1)%state.urls.length;address()">Другой адрес ↻</button>':''}</div>${players}<div class="sheet"><label>Администратор с телефона<select id="director" onchange="send('director',{name:this.value||null})"></select></label><small>Выбранный игрок сможет настраивать игры, запускать их и возвращаться в лобби.</small></div>${library()}${honors(state)}</div>`}</div>`
+ ${state.remote?`<div class="stack">${players}<button class="ghost" onclick="send('leave')">Выйти из лобби</button></div>`:`<div class="stack">${invitationPanel()}${players}<div class="sheet"><label>Администратор с телефона<select id="director" onchange="send('director',{name:this.value||null})"></select></label><small>Выбранный игрок сможет настраивать игры, запускать их и возвращаться в лобби.</small></div>${library()}${honors(state)}</div>`}</div>`
  if(state.host){address();readPack()}
  filterShelf(lane)
  document.querySelector('.mode.on:not([hidden])')?.scrollIntoView({block:'nearest'})
 }
-function address(){$('qr').src='/qr/'+slot;$('link').textContent=state.urls[slot]}
+function address(){$('qr').src='/qr/'+slot;$('link').value=state.urls[slot]}
 function render(){
  hushClip(state)
  let s=state,r=s.room,visitor=!s.host&&!s.me,inHall=s.phase==='lobby'
