@@ -247,9 +247,14 @@ function pickDoor(index){
  send('shareNetwork',{url:state.urls[index]})
 }
 function guest(){
- root.innerHTML=`<form class="sheet narrow center" onsubmit="event.preventDefault();join()"><h1>Кто играет?</h1><input id="name" maxlength="18" placeholder="Ваше имя" required value="${esc(localStorage.risoName)}">${dressingRoom()}<button class="primary wide">Войти в игру</button><p id="count"></p></form>`
+ root.innerHTML=`<form class="sheet narrow center" onsubmit="event.preventDefault();join()"><h1>Кто играет?</h1><input id="name" oninput="checkGuestName()" maxlength="18" placeholder="Ваше имя" required value="${esc(localStorage.risoName)}">${dressingRoom()}<button disabled id="enterParty" class="primary wide">Войти в игру</button><p id="count"></p></form>`
+ checkGuestName()
+ revealMask()
 }
-function join(){send('join',{name:$('name').value,face,previousName:localStorage.risoName||''})}
+function checkGuestName(){
+ $('enterParty').disabled=!$('name').value.trim()
+}
+function join(){if(!$('name').value.trim())return;send('join',{name:$('name').value,face,previousName:localStorage.risoName||''})}
 function adjust(prop,val){if(prop==="topic"||prop==="mode")state.room.subtopic="";if(prop==="mode")state.room.topic=val==="bluff"?"Полный абсурд":"Все темы";state.room[prop]=val;send('settings',{room:{...state.room}})}
 function honors(s){
  if(!s.host)return ''

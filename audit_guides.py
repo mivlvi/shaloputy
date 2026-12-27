@@ -12,7 +12,8 @@ def knock(who='',verb='state',**extra):
     assert report and 'error' not in report, (verb,report and report.get('error'))
     return report
 crowd=[letter*32 for letter in 'abcd']
-for seat,who in enumerate(crowd):knock(who,'join',name='Guest'+str(seat),face=seat)
+for seat,who in enumerate(crowd):knock(who,'join',name='Guest'+str(seat),face=51-seat)
+assert [guest["face"] for guest in knock()["players"]]==[51,50,49,48]
 knock(verb='director',name='Guest1')
 for title,(voice,phrase) in takes.items():
     record=bench.get('/booth/'+voice)

@@ -1,4 +1,3 @@
-const maskNames=['Кусь','Глубоковод','Йети','Морошка','Космокот','Граф Клюква','Шипучка','Луноход','Бублик','Барон Мёд','Мармелад','Зефирка','Сэр Перчик','Финик','Соня','Пончик','Капитан Тина','Профессор Писк','Дымок','Бархат','Ракета','Мята','Пиксель','Кекс']
 function makeMask(n){
  const [fur,sky,trim]=[
  ['#ff914b','#b6edfd','#fff1ce'],['#9583ff','#ffdb62','#50f5ec'],['#ecfbfc','#96a6ff','#80e4ff'],['#ffc63d','#fda3d2','#fa6e54'],
@@ -46,38 +45,99 @@ function makeMask(n){
  const stripe=pair(path('M38 27L41 40L46 26Z',trim,0))
  const spark=path('M52 24L41 34H50L46 44L60 30H52L58 24Z','#ffe757',1)
  const detail=[stripe,'',spark,flower,prop,crown,stripe,'',cap,crown,flower,'',spark,glasses,stripe,flower,cap,glasses,spark,crown,prop,flower,'',cap][n]
- return `<svg class="pal" style="--lag:-${(n*.71).toFixed(2)}s;--tempo:${3+(n%5)*.37}s" viewBox="0 0 100 100" role="img" aria-label="${maskNames[n]}" stroke-linejoin="round" stroke-linecap="round"><title>${maskNames[n]}</title>${dot(50,51,46,sky)}<g class="palMove"><g class="palEar">${topper}</g>${path(outline)}${mask}${pair(dot(25,62,4,'#ff799380'))}<g class="palEyes">${eyes}</g>${mouth}${detail}</g></svg>`
+ return `<svg class="pal" style="--lag:-${(n*.71).toFixed(2)}s;--tempo:${3+(n%5)*.37}s" viewBox="0 0 100 100" role="img" aria-label="Аватар ${n+1}" stroke-linejoin="round" stroke-linecap="round">${dot(50,51,46,sky)}<g class="palMove"><g class="palEar">${topper}</g>${path(outline)}${mask}${pair(dot(25,62,4,'#ff799380'))}<g class="palEyes">${eyes}</g>${mouth}${detail}</g></svg>`
 }
-const faces=maskNames.map((_,n)=>makeMask(n))
+const faces=Array.from({length:24},(_,n)=>makeMask(n))
 const littleBand=[
- ['Пельмеш','с', '#ff9374','#fff0c4','M12 61Q7 42 21 41Q21 27 33 31Q39 16 49 27Q59 15 66 30Q82 24 80 40Q95 41 88 64Q80 82 50 82T12 61Z','M21 51Q48 23 79 51'],
- ['Тостер Пётр','!', '#c7b5ff','#e89d50','M21 77V45C-5 12 105 12 79 45V77Q50 89 21 77Z','M29 70V40Q50 25 71 40V70Z'],
- ['Кактусик','✦','#ffda7c','#70d499','M32 84V65Q7 63 10 38Q17 30 22 42L30 49V33A20 20 0 0 1 70 33V52L79 42Q81 27 90 38Q97 64 68 69V84Z','M30 35L23 26M46 18L41 6M66 27L78 15'],
- ['Мистер Облако','!', '#76b4ff','#fff','M17 76C1 70 7 39 24 42C16 9 57 11 61 30C78 15 95 39 82 51C106 73 78 87 61 77Q45 95 17 76Z','M25 25L17 16M74 24L81 12'],
- ['Сыр Борис','о','#ffaecb','#ffd844','M14 78V36L61 15L88 43V78Z','M14 36L88 43M31 31L40 28M54 33L67 29'],
- ['Баклажанго','~','#9ce6ce','#bb8ae7','M47 25C27 26 34 41 15 57C-5 88 81 99 80 49Q77 23 47 25Z','M32 27L44 14L56 22L67 12L71 32L54 28L44 35Z'],
- ['Капитан Желе','!','#96e0ff','#ff7a91','M15 68Q22 21 41 24H60Q80 24 85 68Q96 88 66 78Q50 92 37 78Q5 85 15 68Z','M32 34Q48 28 67 34'],
- ['Носок судьбы','с','#f8c46c','#8ed8eb','M36 14H78V62Q78 86 31 84Q6 84 11 67Q12 56 36 53Z','M36 25H78M36 33H78M14 64L26 80']
+ ['с', '#ff9374','#fff0c4','M12 61Q7 42 21 41Q21 27 33 31Q39 16 49 27Q59 15 66 30Q82 24 80 40Q95 41 88 64Q80 82 50 82T12 61Z','M21 51Q48 23 79 51'],
+ ['!', '#c7b5ff','#e89d50','M21 77V45C-5 12 105 12 79 45V77Q50 89 21 77Z','M29 70V40Q50 25 71 40V70Z'],
+ ['✦','#ffda7c','#70d499','M32 84V65Q7 63 10 38Q17 30 22 42L30 49V33A20 20 0 0 1 70 33V52L79 42Q81 27 90 38Q97 64 68 69V84Z','M30 35L23 26M46 18L41 6M66 27L78 15'],
+ ['!', '#76b4ff','#fff','M17 76C1 70 7 39 24 42C16 9 57 11 61 30C78 15 95 39 82 51C106 73 78 87 61 77Q45 95 17 76Z','M25 25L17 16M74 24L81 12'],
+ ['о','#ffaecb','#ffd844','M14 78V36L61 15L88 43V78Z','M14 36L88 43M31 31L40 28M54 33L67 29'],
+ ['~','#9ce6ce','#bb8ae7','M47 25C27 26 34 41 15 57C-5 88 81 99 80 49Q77 23 47 25Z','M32 27L44 14L56 22L67 12L71 32L54 28L44 35Z'],
+ ['!','#96e0ff','#ff7a91','M15 68Q22 21 41 24H60Q80 24 85 68Q96 88 66 78Q50 92 37 78Q5 85 15 68Z','M32 34Q48 28 67 34'],
+ ['с','#f8c46c','#8ed8eb','M36 14H78V62Q78 86 31 84Q6 84 11 67Q12 56 36 53Z','M36 25H78M36 33H78M14 64L26 80']
 ]
-littleBand.forEach(([name,lip,sky,tone,shape,seam],i)=>{
- maskNames.push(name)
- faces.push(`<svg class="pal" viewBox="0 0 100 100" style="--tempo:${2.1+i*.23}s;--lag:-${i*.32}s" role="img" aria-label="${name}" stroke="#241d43" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><title>${name}</title><circle cx="50" cy="50" r="46" fill="${sky}" stroke="none"/><g class="palMove"><path d="${shape}" fill="${tone}"/><path d="${seam}" fill="none" stroke-width="2.8"/><g class="palEyes">${[39,65].map(x=>`<circle cx="${x}" cy="52" r="9" fill="white"/><circle class="googly" cx="${x}" cy="52" r="4" fill="#241d43" stroke="none"/>`).join('')}</g><path d="M47 65Q52 ${i%2?59:74} 58 65" fill="none"/><path class="palEar" d="${i%2?'M47 64Q50 83 56 65Z':'M33 62h-6M70 62h6'}" stroke="#dc447d" fill="#ff7993"/></g></svg>`)
+littleBand.forEach(([lip,sky,tone,shape,seam],i)=>{
+ faces.push(`<svg class="pal" viewBox="0 0 100 100" style="--tempo:${2.1+i*.23}s;--lag:-${i*.32}s" role="img" aria-label="Аватар ${25+i}" stroke="#241d43" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="46" fill="${sky}" stroke="none"/><g class="palMove"><path d="${shape}" fill="${tone}"/><path d="${seam}" fill="none" stroke-width="2.8"/><g class="palEyes">${[39,65].map(x=>`<circle cx="${x}" cy="52" r="9" fill="white"/><circle class="googly" cx="${x}" cy="52" r="4" fill="#241d43" stroke="none"/>`).join('')}</g><path d="M47 65Q52 ${i%2?59:74} 58 65" fill="none"/><path class="palEar" d="${i%2?'M47 64Q50 83 56 65Z':'M33 62h-6M70 62h6'}" stroke="#dc447d" fill="#ff7993"/></g></svg>`)
 })
+function fillWardrobe(){
+ const midnight='#241d43',honey='#ffda57',ice='#89faff',blush='#ff5188'
+ const mark=(d,c='none',w=3.6)=>`<path d="${d}" fill="${c}" stroke-width="${w}"/>`
+ const bead=(x,y,r,c,w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke-width="${w}"/>`
+ const twins=art=>art+`<g transform="translate(100 0) scale(-1 1)">${art}</g>`
+ const gem=mark('M50 14L57 23L50 31L43 23Z',honey,2.5)
+ const round='M15 58Q15 25 50 25T85 58Q85 87 50 87T15 58Z'
+ const ears=twins(mark('M18 45L15 14L39 30Z','#ffb25a'))
+ const fins=twins(mark('M25 42L4 30Q5 55 25 60Z','#8de7a4'))
+ const pupils=twins(bead(34,54,7,midnight)+bead(32,51,2.5,'white'))
+ const glare=twins(mark('M20 43L43 52Q40 64 28 59Q22 57 20 43Z','#fff6a2')+bead(33,53,4,midnight))
+ const wink=bead(34,54,7,midnight)+bead(32,51,2,'white')+mark('M59 48L73 54L59 58','none',5)
+ const visor=mark('M18 53Q18 40 33 40H67Q82 40 82 53T67 66H33Q18 66 18 53Z',midnight)+twins(mark('M30 48H37V59H30Z',ice,0))
+ const tongue=mark('M33 65Q51 72 67 63Q63 80 46 77Z',midnight)+mark('M46 70Q48 88 60 84Q66 82 62 68Z',blush,2.6)+mark('M54 71L55 76','none',2)
+ const grin=mark('M39 69Q51 81 62 67')
+ const fang=mark('M32 68L45 66L51 71L59 65L70 63')+mark('M35 68L42 77L46 67Z','white',2)
+ const owl=twins(bead(33,52,16,'white',3))+pupils
+ const blushes=twins(bead(24,64,4,'#ff746f99'))
+ const crest=mark('M16 33L8 20Q49 -7 92 20L83 33Z','#476ce4')+mark('M16 31H84Q76 45 50 43Q24 45 16 31Z','#302d55')+mark('M41 17L50 14L59 17Q59 29 50 32Q41 29 41 17Z',honey,2.6)
+ const hood=mark('M13 38L30 28L46 5L72 11L57 17L72 30L88 38Q55 45 13 38Z','#8654d9')+mark('M29 30Q48 34 71 30L77 36H22Z',honey,2)+bead(47,20,3,'white')
+ const leaves=twins(mark('M50 32Q18 41 19 8Q46 6 50 32Z','#6ee980')+mark('M50 32L32 19'))
+ const jet=twins(mark('M25 45L6 12L33 23L42 36Z','#566d9e')+mark('M20 27L30 32','none',3))
+ const pins=twins(mark('M28 34L19 15')+bead(19,15,7,ice,3))
+ const wrap=mark('M19 78Q43 89 81 77L79 88Q46 99 20 88Z','#cf395b')+twins(mark('M31 83L34 91M42 85L44 92', 'none',3))
+ const specs=twins(bead(34,54,13,'#fff9dc',3))+mark('M47 54H53')+pupils
+ const parade=[
+ ['В полицейской фуражке','#83eddf','#ffbc65',ears,pupils,grin,crest],
+ ['Сердитый огонёк','#ffe264','#ff534b','',glare,fang,'','M50 89Q3 88 13 49L27 25L30 44Q51 32 47 5Q74 16 72 45L84 31Q102 83 50 89Z'],
+ ['Злой колючий шар','#b2f3ff','#9857cc',twins(mark('M28 44L5 23L31 27L30 7L48 31Z','#7343ac')),glare,mark('M35 76Q50 60 65 76'),mark('M43 32L49 39L57 30')],
+ ['Дразнящийся лис','#ffb0da','#ff9949',ears,wink,tongue,mark('M14 60H5M15 67L6 69M85 60H95M84 67L94 69')],
+ ['Дразнящаяся лягушка','#aa9cff','#7cec82',twins(bead(30,33,16,'#7cec82',3)),twins(bead(30,39,14,'white',3)+bead(35,42,6,midnight)),tongue,twins(bead(45,56,2,midnight))],
+ ['Волшебник в лиловом колпаке','#91f1ff','#f4ac78','',pupils,grin,hood],
+ ['Почтовая сова с письмом','#ffbe71','#eedfc6',twins(mark('M19 46L12 16L42 32Z','#dfb28b')),owl,mark('M42 64L58 64L50 73Z',honey,2),mark('M28 71H72V92H28Z','white',3)+mark('M29 72L50 85L71 72')+bead(50,84,5,blush)],
+ ['Колба с зельем','#ffdd8e','#8af1ee','',wink,grin,mark('M37 9H63V22H37Z','#ce8752')+mark('M34 22H66V29H34Z','white',3)+bead(18,21,6,blush,2)+bead(78,13,4,blush,2),'M38 26H62V38C100 49 90 90 64 90H36C10 90 0 49 38 38Z'],
+ ['Книга чар с закладкой','#71e2dd','#ae79f3','',specs,grin,mark('M19 30L28 17H80L72 30ZM24 31V81','#fff6da',3)+mark('M55 19H68V40L61 34L55 40Z','#ff5477',2),'M16 30H77L84 18V74L76 85H16Z'],
+ ['Кричащий корешок','#ffb2ca','#dd9b62','',twins(mark('M24 47L40 55L24 58','none',5)),bead(50,70,10,midnight,2)+bead(50,75,5,blush),leaves,'M20 67Q8 25 50 25T80 67L85 86L65 80L55 94L40 83L25 90Z'],
+ ['Свеча с золотым пламенем','#7567d7','#fff6da','',pupils,grin,mark('M50 28Q31 20 50 3Q71 22 50 28Z','#ff9439',3)+bead(50,20,5,honey)+mark('M21 32Q31 19 79 32V48Q72 53 69 37L43 39Q34 51 30 39L21 42Z',honey,3),'M21 32H79V82Q50 91 21 82Z'],
+ ['Кот в полосатом шарфе','#ffd684','#8b81ba',ears,twins(bead(34,54,10,honey)+bead(34,54,4,midnight)),mark('M41 68Q47 75 50 67Q53 75 59 68'),wrap+mark('M52 27L43 34H57Z',honey,1)],
+ ['Лесной эльф с диадемой','#97e9ba','#ffce9d',fins,pupils,grin,mark('M14 48Q6 10 54 13Q89 12 86 55L67 28Q40 45 14 48Z','#f9edb1')+mark('M20 24L50 35L80 23')+bead(50,34,6,'#46dea4',2)],
+ ['Бородатый горный страж','#ffcb86','#ed9956','',glare,mark('M24 64Q34 82 50 68Q66 82 76 64Q82 91 50 95Q18 91 24 64Z','#a04730'),mark('M13 40Q15 9 50 9Q85 9 87 40H57L50 55L43 40Z','#83acc6')+gem+mark('M20 32H37M63 32H80')],
+ ['Дух древнего дерева','#fcd27b','#b78055',twins(mark('M29 40L9 25L12 10L20 21L31 8L30 26L44 36Z','#89553b')),twins(bead(34,54,8,midnight)+bead(34,54,4,'#caff75')),grin,leaves+mark('M27 67L34 77M68 73L73 68')],
+ ['Дракон с золотыми рогами','#ffabc1','#49cea5',twins(mark('M26 42Q3 30 18 5L39 35Z',honey)+mark('M21 54L3 41L8 62L20 69Z','#36987e')),glare,fang,gem+twins(bead(46,60,2,midnight))],
+ ['Звёздный пилот','#847ae5','#ecf5ff',twins(mark('M20 41H7V66H20Z','#ff725a')),visor,mark('M39 76H61M44 82H56'),mark('M39 24V10H61V24L50 33Z','#ff725a',3),'M13 58V40Q13 11 50 11T87 40V61L70 86H30Z'],
+ ['Инопланетный путешественник','#f979b3','#9efad4',pins,twins(mark('M20 45Q39 41 43 61Q23 64 20 45Z',midnight)+bead(29,50,3,'white')),grin,bead(50,39,4,'#6885de'),'M50 90Q6 71 14 40Q18 20 50 20T86 40Q94 69 50 90Z'],
+ ['Ремонтный дроид','#81e5ff',honey,mark('M50 31V11H71')+bead(71,11,6,blush,3),bead(40,52,16,midnight)+bead(40,52,10,ice)+bead(37,49,4,'white')+bead(70,50,7,blush,3),mark('M30 74H70M38 81H62'),mark('M22 30H77L70 36H28Z','white',2),'M12 38L24 25H76L88 38V75L74 88H26L12 75Z'],
+ ['Космическая рысь','#ffb573','#7062b4',jet,visor,mark('M41 72L50 78L59 72Z','#ff8ec0',2),mark('M30 24L50 37L70 24L50 13Z',ice,3)+twins(mark('M14 65L7 72M20 72L13 80'))]
+ ]
+ parade.forEach(([alt,sky,tone,back,eyes,lip,front,shape=round],beat)=>{
+  faces.push(`<svg class="pal" viewBox="0 0 100 100" style="--tempo:${2.6+beat%6*.25}s;--lag:-${beat*.46}s" role="img" aria-label="${alt}" stroke="${midnight}" stroke-linecap="round" stroke-linejoin="round">${bead(50,51,46,sky)}<g class="palMove"><g class="palEar">${back}</g>${mark(shape,tone)}${blushes}<g class="palEyes">${eyes}</g>${lip}${front}</g></svg>`)
+ })
+}
+fillWardrobe()
+
+function revealMask(){
+ const shelf=document.querySelector('.faces')
+ const tile=shelf?.querySelector('.on')
+ if(!tile)return
+ const gap=tile.offsetTop-shelf.scrollTop
+ if(gap<0||gap+tile.offsetHeight>shelf.clientHeight)shelf.scrollTop=tile.offsetTop-(shelf.clientHeight-tile.offsetHeight)/2
+}
 function pickMask(index){
  face=index
  $('palView').innerHTML=faces[face]
- $('palName').textContent=maskNames[face]
  document.querySelectorAll('.faces button').forEach((el,i)=>{el.classList.toggle('on',i===face);el.setAttribute('aria-pressed',String(i===face))})
+ revealMask()
 }
 function dressingRoom(){
- return `<div class="dressing"><div id="palView">${faces[face]}</div><div><small>Ваш персонаж</small><h2 id="palName">${maskNames[face]}</h2></div><button type="button" class="ghost" onclick="pickMask((face+1+Math.floor(Math.random()*(faces.length-1)))%faces.length)">Случайный</button></div><div class="faces">${faces.map((art,i)=>`<button type="button" aria-pressed="${i===face}" class="${i===face?'on':''}" onclick="pickMask(${i})">${art}</button>`).join('')}</div>`
+ return `<div class="dressing"><div id="palView">${faces[face]}</div><button type="button" class="ghost" onclick="pickMask((face+1+Math.floor(Math.random()*(faces.length-1)))%faces.length)">🎲 Случайная аватарка</button></div><div class="faces" role="group" aria-label="Выберите аватарку">${faces.map((art,i)=>`<button type="button" aria-pressed="${i===face}" class="${i===face?'on':''}" onclick="pickMask(${i})">${art}</button>`).join('')}</div>`
 }
 const closet=document.createElement('style')
 closet.textContent=`
 .pal{display:inline-block;width:38px;height:38px;vertical-align:middle;overflow:visible}
 .pill .pal{width:34px;height:34px}.pill i:has(.pal){display:flex}.rank .pal{width:44px;height:44px}
 .dressing{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:8px;border-radius:20px;background:linear-gradient(125deg,#ede9ff,#ffedcc);padding:6px 12px}
-.dressing .pal{width:clamp(54px,17vw,88px);height:auto}.dressing h2{margin:0;font-size:clamp(16px,4vw,24px);line-height:1.04}.dressing small{font-size:12px}.dressing button.ghost{padding:9px;font-size:13px}
+.dressing .pal{width:clamp(54px,17vw,88px);height:auto}.dressing button.ghost{padding:9px;font-size:13px}
+#enterParty:disabled{background:#d6d6df;color:#58586b;border-color:#aaaaba;box-shadow:none;opacity:1;cursor:not-allowed}
+.faces{position:relative;max-height:clamp(170px,37dvh,345px);overflow-y:auto;padding:3px 4px 8px;align-content:start}
 .faces button{min-width:0;padding:1px;display:grid;place-items:center;aspect-ratio:1}.faces .pal{width:100%;height:auto}.faces .on{background:#ffdf56;box-shadow:0 3px #241d43}
 .palEyes,.palMove,.palEar{transform-origin:50px 52px}
 @media(prefers-reduced-motion:no-preference){
