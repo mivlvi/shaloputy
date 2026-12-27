@@ -1,0 +1,49 @@
+name: Apple Silicon release 1.0.2
+on:
+  workflow_run:
+    workflows: ['Portable builds']
+    types: [completed]
+permissions: {}
+concurrency: apple-silicon-102
+jobs:
+  attach:
+    if: >-
+      github.repository == 'mivlvi/shaloputy' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_sha == '842a7547d07757572a8e6540bc0a61c6879ab963' &&
+      (github.event.workflow_run.id == 52167529101 || github.event.workflow_run.id == 52168470662)
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Verify the tested archive and attach it once
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=Shaloputy-macOS-arm64.zip
+          tag=v1.0.2
+          sha=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha)
+          test "$sha" = 842a7547d07757572a8e6540bc0a61c6879ab963
+          gh run download "$SOURCE_RUN" --name macOS-arm64
+          unzip -tq "$archive"
+          unzip -Z1 "$archive" | grep -Fx 'Шалопуты/Запустить.command'
+          unzip -Z1 "$archive" | grep -Fx 'Шалопуты/Шалопуты'
+          if unzip -Z1 "$archive" | grep -Ei '\.(mp3|wav|m4a|ogg|sqlite|db)$'; then exit 1; fi
+          gh release view "$tag" --json assets,body > release.json
+          if ! jq -e --arg file "$archive" 'any(.assets[]; .name == $file)' release.json; then
+            gh release upload "$tag" "$archive"
+          fi
+          gh release download "$tag" --pattern "$archive" --dir published
+          sum=$(sha256sum "published/$archive" | cut -d' ' -f1)
+          if ! grep -Fq "$archive" <(jq -r .body release.json); then
+            jq -r .body release.json | sed "s@ · На Apple Silicon.*@ или [Apple Silicon (M1 и новее)](https://github.com/$GH_REPO/releases/download/$tag/$archive)@" > notes.md
+            printf '%s\n' "- $archive · \`$sum\`" >> notes.md
+            gh release edit "$tag" --notes-file notes.md
+          fi
