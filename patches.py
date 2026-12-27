@@ -2,7 +2,7 @@ import hashlib, json, os, platform, re, secrets, shutil, subprocess, sys
 import tarfile, tempfile, threading, time, urllib.request, zipfile
 from pathlib import Path
 
-VERSION='1.1.0'
+VERSION='1.1.1'
 PROJECT='mivlvi/shaloputy'
 BASE='https://github.com/'+PROJECT+'/releases/download/'
 WIN=sys.platform=='win32'

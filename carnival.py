@@ -332,7 +332,7 @@ class FestivalGames(Workshop,Spotlight,Midnight,HeadToHead):
     else:
      a,b,c=sample(range(3,15),3)
      code=str(a*b+c)
-     rescue=yield from s.scene('pin',f'{a} × {b} + {c} = ?','Решите за 12 секунд, чтобы сохранить жизнь.',length=len(code),seconds=12,who=risk)
+     rescue=yield from s.scene('pin',f'{a} × {b} + {c} = ?','Решите пример, чтобы сохранить жизнь.' if s.prefs.get('untimed') else 'Решите за 12 секунд, чтобы сохранить жизнь.',length=len(code),seconds=12,who=risk)
     for k in risk:
      if rescue.get(k)!=code:lives[k]-=1
      else:s.pay(k,25,'rescue')

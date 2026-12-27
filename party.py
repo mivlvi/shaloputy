@@ -60,7 +60,7 @@ urls=[]
 doors=[]
 shared_slot=0
 seats={}
-room=dict(mode='phone',untimed=False,reactions=True,region='all',movieText=False,songInput=False,adult=False,friends=False,flavours=({'jukebox':library} if len(records({'adult':False}))>=4 else {}),maskTopic=mask_topics[0],maskCap=10,forehead=False,art=int(os.getenv('RISOVKA_ART','75')),write=30,hard=False,custom=True,fade=False,finite=False,pen=False,rounds=1,count=10,heat=3,topic="Все темы",subtopic="",typed=False,automatic=False,playlist=["quiz","meme","near","bluff","quip"])
+room=dict(mode='phone',explain=False,untimed=False,reactions=True,region='all',movieText=False,songInput=False,adult=False,friends=False,flavours=({'jukebox':library} if len(records({'adult':False}))>=4 else {}),maskTopic=mask_topics[0],maskCap=10,forehead=False,art=int(os.getenv('RISOVKA_ART','75')),write=30,hard=False,custom=True,fade=False,finite=False,pen=False,rounds=1,count=10,heat=3,topic="Все темы",subtopic="",typed=False,automatic=False,playlist=["quiz","meme","near","bluff","quip"])
 minimum=dict(phone=3,comic=2,stage=2,bot=1,quiz=1,smart=2,bluff=2)
 minimum.update({name:info[2] for name,info in shows.items()})
 minimum["party"]=1
@@ -74,7 +74,12 @@ class Table(Arena,FestivalGames):
  def begin(s):
   festival.start(seats)
   s.totals=Counter()
-  if room['mode']=='party':s.queue=room['playlist'][:]
+  if room['mode']=='party':
+   s.queue=room['playlist'][:]
+   if room['explain']:
+    s.kind='party'
+    s.open('brief')
+    return
   s.start_leg()
  def start_leg(s):
   s.points={k:0 for k in seats}
@@ -86,6 +91,9 @@ class Table(Arena,FestivalGames):
   random.shuffle(s.order)
   s.kind=s.config['mode']
   s.size=len(seats)
+  if s.config['explain']:s.open('brief')
+  else:s.deal()
+ def deal(s):
   if s.kind in shows:s.curtain(seats,s.config,festival,festival.packs);return
   if s.kind in minds:s.launch_questions(s.config,seats,festival);return
   s.limit={'phone':s.size+s.size%2,'comic':s.size,'stage':s.size*s.config['rounds'],'bot':s.config['rounds']}[s.kind]
@@ -112,7 +120,7 @@ class Table(Arena,FestivalGames):
   fixed=phase=='exact' or phase=='event' and (s.stagecard.get('timed') or s.stagecard['action'] in ('flash','brace','slither','reveal'))
   s.unlimited=bool(seconds and s.config.get('untimed') and not fixed)
   s.deadline=clock()+seconds if seconds and not s.unlimited else 0
-  s.autotime=clock()+ (16 if phase in ('unmask','interval') else 10) if not seconds and phase!='end' else 0
+  s.autotime=clock()+ (16 if phase in ('unmask','interval') else 10) if not seconds and phase not in ('end','brief') else 0
   s.done=set();s.drafts={};s.ballots={};s.feed=[]
  def step(s):
   if s.turn>=s.limit:
@@ -168,6 +176,10 @@ class Table(Arena,FestivalGames):
  def advance(s):
   if s.phase in ('end','lobby'):return
   if s.phase=='guess' and len(s.done)<s.size:return
+  if s.phase=='brief':
+   if s.kind=='party':s.start_leg()
+   else:s.deal()
+   return
   if s.phase=='interval':s.start_leg();return
   if s.kind in shows:
    if s.kind=='jukebox' and s.stagecard['action']=='wait':s.missed=True
@@ -253,7 +265,7 @@ class Table(Arena,FestivalGames):
   pic=data.get('pic','')
   if not isinstance(pic,str) or not re.fullmatch('data:image/png;base64,[a-zA-Z0-9+/=]+',pic):pic=''
   if s.phase in ('end','lobby'):return
-  if s.phase=='interval':return
+  if s.phase in ('interval','brief'):return
   if s.kind in shows:return s.move(key,data,line,pic)
   if s.kind in minds:return s.respond(key,data,line)
   if s.phase=='exact':return
@@ -312,6 +324,8 @@ class Table(Arena,FestivalGames):
    if s.phase in ('end','lobby'):result.update(chart=festival.chart,saved=festival.saved)
   if s.phase=='end':result['credits']=s.credits
   if not host and key not in seats:return result
+  if s.config['mode']=='bluff':result['storyBluff']=s.config['topic'] in (MIX,*boxes)
+  if s.phase=='brief':return result
   if s.phase=='lobby' and result['remote']:
    result.update(packs={'quiz':{'length':len(festival.packs.get('quiz',[]))}},urls=[])
   if s.phase=='lobby' and (host or result['remote']):result.update(subtopics=section_counts,oddThemes=list(boxes),themes=list(shelves),popular=list(collection),bluffTopics=bluff_topics,counts={name:len(deck) for name,deck in {**shelves,**boxes}.items()})
@@ -378,6 +392,8 @@ def lan_only():
   if not any(d.accepts(visitor,destination) for d in doors):abort(403)
  if request.headers.get('Sec-Fetch-Site')=='cross-site' and request.method=='POST':abort(403)
 
+@app.get('/howto.js')
+def how_to():return send_file(home/'howto.js',max_age=0)
 @app.get('/evening.js')
 def extras_ui():return send_file(home/'evening.js',max_age=0)
 @app.get('/avatars.js')

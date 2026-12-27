@@ -5,7 +5,7 @@ a = Analysis(
     ['party.py'],
     pathex=[],
     binaries=[],
-    datas=[(f"dreams{sheet}.webp",".") for sheet in range(4)]+[('index.html', '.'),('evening.js','.'), ('more.js','.'), ('pairs.js','.'), ('arcade.js','.'),('midnight.js','.'),('masks.js','.'),('spotlight.js','.'),('songbook.gz','.'),('booth.js','.'),('studio.js','.'),('studio.zip','.'),('menagerie.webp','.'), ('avatars.js','.'), ('badge.png','.'), ('stickers.webp','.'), ('party.ico','.'), ('brain.npz', '.')],
+    datas=[(f"dreams{sheet}.webp",".") for sheet in range(4)]+[('index.html', '.'),('evening.js','.'),('howto.js','.'), ('more.js','.'), ('pairs.js','.'), ('arcade.js','.'),('midnight.js','.'),('masks.js','.'),('spotlight.js','.'),('songbook.gz','.'),('booth.js','.'),('studio.js','.'),('studio.zip','.'),('menagerie.webp','.'), ('avatars.js','.'), ('badge.png','.'), ('stickers.webp','.'), ('party.ico','.'), ('brain.npz', '.')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

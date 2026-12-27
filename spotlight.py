@@ -254,10 +254,10 @@ class Spotlight:
   s.marks={}
   duet='singer' in s.keynotes
   rules='По 50 за исполнителя и название.' if duet else '100 за название.'
-  yield from s.scene('nameSong','Что звучит?',rules+' До 50 за скорость полного ответа.',clip=clip,duet=duet,localSong=bool(s.trackfile))
+  yield from s.scene('nameSong','Что звучит?',rules+('' if s.prefs.get('untimed') else ' До 50 за скорость полного ответа.'),clip=clip,duet=duet,localSong=bool(s.trackfile))
   totals=Counter(mark for slip in s.marks.values() for mark in slip)
   labels={'singer':'Исполнитель','song':'Название'}
-  yield from s.recap('♫ '+s.composition,rules+' Бонус за скорость включён в итог.',bars=[dict(name=labels[mark],total=totals[mark]) for mark in labels if mark in s.keynotes])
+  yield from s.recap('♫ '+s.composition,rules+('' if s.prefs.get('untimed') else ' Бонус за скорость включён в итог.'),bars=[dict(name=labels[mark],total=totals[mark]) for mark in labels if mark in s.keynotes])
  def check_song(s,key,data):
   if key in s.done:return
   marks=s.marks.setdefault(key,{})

@@ -161,6 +161,8 @@ function settingsSound(k){
 function soundCue(s){
  if(!s.host||cueId===s.stamp)return
  cueId=s.stamp
+ narrateGuide(s)
+ if(s.phase==='brief')return
  if(typeof studioCue==='function'&&typeof punchlines!=='undefined')studioCue(s)
  if(s.phase==='lobby'||s.panel?.clip)return
  const finish=s.phase==='end'
