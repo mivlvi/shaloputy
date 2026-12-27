@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { system: macos-15, edition: macOS-arm64 }
+          - { system: macos-26, edition: macOS-arm64 }
           - { system: macos-15-intel, edition: macOS-x64 }
           - { system: ubuntu-22.04, edition: Linux-x64 }
           - { system: ubuntu-24.04-arm, edition: Linux-arm64 }

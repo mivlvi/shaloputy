@@ -1,6 +1,6 @@
 from importlib.metadata import distribution
 from pathlib import Path
-import json, os, platform, secrets, shutil, subprocess, sys, tempfile
+import json, os, signal, platform, secrets, shutil, subprocess, sys, tempfile
 from urllib.request import build_opener, ProxyHandler, Request
 
 edition = sys.argv[1]
@@ -94,8 +94,14 @@ with tempfile.TemporaryDirectory() as work:
     else:
         shutil.unpack_archive(archive, unpack)
     entry = unpack / title / launch
-    with subprocess.Popen([str(entry)], cwd=unpack, stdout=subprocess.PIPE) as server:
+    with subprocess.Popen([str(entry)], cwd=unpack, stdout=subprocess.PIPE,
+                          start_new_session=not windows) as server:
         try:
             _exercise(server)
         finally:
-            server.terminate()
+            if server.poll() is None:
+                if windows:
+                    subprocess.run(['taskkill', '/T', '/F', '/PID', str(server.pid)], check=True)
+                else:
+                    os.killpg(server.pid, signal.SIGTERM)
+                server.wait(timeout=15)
