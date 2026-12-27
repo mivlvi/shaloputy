@@ -25,7 +25,7 @@ def _notices(folder):
         assert found, label
         for seq, part in enumerate(found):
             shutil.copyfile(dist.locate_file(part), folder / f'{label}-{seq}.txt')
-    shutil.copyfile(Path(os.__file__).parent / 'LICENSE.txt', folder / 'Python.txt')
+    shutil.copyfile((Path(sys.base_prefix) if windows else Path(os.__file__).parent) / 'LICENSE.txt', folder / 'Python.txt')
 
 def _assemble(folder):
     (folder / 'Данные').mkdir(parents=True)
