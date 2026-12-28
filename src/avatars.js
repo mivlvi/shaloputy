@@ -208,8 +208,8 @@ closet.textContent=`
 @keyframes slyLook{0%,55%,85%,100%{transform:none}65%,75%{transform:translateY(-2px)}}
 @keyframes catChatter{0%,32%,47%,60%,100%{opacity:0}22%,39%,54%{opacity:1}}
 @keyframes catQuiet{0%,32%,47%,60%,100%{opacity:1}22%,39%,54%{opacity:0}}
-@keyframes loafTurn{0%{opacity:1}3%,100%{opacity:0}}
-@keyframes loafPause{0%,100%{opacity:1}3%{opacity:0}24%{opacity:1}}
+@keyframes loafTurn{0%{opacity:1}3.125%,100%{opacity:0}}
+@keyframes loafPause{0%,100%{opacity:1}3.125%{opacity:0}25%{opacity:1}}
 @keyframes catThink{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:no-preference){
  .shadyLens{animation:nudgeLens 3.6s steps(2) infinite}
@@ -219,8 +219,8 @@ closet.textContent=`
  .wryArch{animation:slyLook 3.8s steps(2) infinite}
  .mewRest{animation:catQuiet 2.6s step-end infinite}
  .mewPop{animation:catChatter 2.6s step-end infinite}
- .loafFrame:first-child{animation:loafPause 5s step-end infinite}
- .loafFrame:not(:first-child){animation:loafTurn 5s step-end calc(var(--step)*.15s) infinite}
+ .loafFrame:first-child{animation:loafPause 4s step-end infinite}
+ .loafFrame:not(:first-child){animation:loafTurn 4s step-end calc(var(--step)*.125s) infinite}
  .catBuffer{transform-origin:21px 15px;animation:catThink 1s steps(8) infinite}
  .googly{animation:googly var(--tempo) var(--lag) infinite}
  .palEyes{animation:palBlink var(--tempo) var(--lag) infinite}
