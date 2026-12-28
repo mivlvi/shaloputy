@@ -56,6 +56,13 @@
 .playerPing[data-speed="medium"]{color:#794600;background:#ffe5a0}
 .playerPing[data-speed="slow"]{color:#862039;background:#ffced8}
 #task :is(.gravity,.ocean,.twins,.treasure) button:focus-visible{outline:3px solid #171530;outline-offset:-4px;box-shadow:inset 0 0 0 6px #ffec76}
+#task .inkColors{gap:7px;justify-content:center}
+#brushBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#brushBar label{flex:1 1 255px;display:grid;grid-template-columns:auto minmax(0,1fr) 48px 40px;gap:8px;font-size:15px;font-weight:700}
+#brushBar output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#brush{margin:0;padding:0;box-shadow:none;border:0;accent-color:var(--violet);cursor:pointer;height:40px;touch-action:pan-y}
+#brushBar svg{background:#ede9ff;border-radius:12px}
+#brushBar .row{margin-left:auto}
 </style>
 <style>
 #inviteCard{color:var(--ink);width:min(390px,94vw);max-height:94dvh;padding:16px;border:3px solid var(--ink);border-radius:24px;box-shadow:5px 6px var(--ink);background:#f7f5ff;text-align:center}
@@ -436,20 +443,36 @@ function submitTask(finish){
  return send('submit',{finish,line,pic})
 }
 const shades=['#242039','#e93e57','#ff8b23','#ffd525','#3cba64','#02b8bd','#2264e6','#8544de','#f580c1','#914d2c','#a0a4ad']
+let nibWidth=13
+function tuneNib(){
+ nibWidth=Number($('brush').value)
+ $('brushSize').value=nibWidth+' px'
+ $('brushTip').setAttribute('r',nibWidth/2)
+ $('brushTip').setAttribute('fill',paint.shade)
+}
 function toolsHTML(){
  let r=state.room
- return `<div class="row">${shades.map((v,i)=>`<button class="swatch ${!i?'selected':''}" style="background:${v}" onclick="color(this,'${v}')"></button>`).join('')}</div>
+ return `<div class="row inkColors">${shades.map((v,i)=>`<button class="swatch ${!i?'selected':''}" style="background:${v}" onclick="color(this,'${v}')"></button>`).join('')}</div>
  <canvas id="pad" class="board" width="800" height="560"></canvas>
  ${r.finite?'<progress id="supply" max="9000" value="9000"></progress>':''}
- <div class="spread"><select id="brush"><option value="5">Тонко</option><option value="13" selected>Средне</option><option value="30">Толсто</option><option value="56">Маркер</option></select>
+ <div id="brushBar"><label for="brush">Толщина
+ <input id="brush" type="range" min="1" max="56" step="1" value="${nibWidth}" oninput="tuneNib()">
+ <output id="brushSize" for="brush"></output>
+ <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><circle id="brushTip" cx="32" cy="32"/></svg></label>
  ${r.pen?'':'<div class="row"><button class="tool swatch" style="width:auto;height:auto;border-radius:10px" onclick="color(this,\'#ffffff\')">Ластик</button><button class="tool" onclick="undo()">↶</button><button class="tool" onclick="if(confirm(\'Очистить лист?\'))undo(true)">✕</button></div>'}</div>
  ${r.fade?'<small>Чернила исчезают через 2 секунды. В альбоме останется весь рисунок.</small>':''}
  ${state.phase==='live'?'<b>Рисунок уже на общем экране</b>':'<button class="primary" onclick="submitTask(true)">Готово ✓</button>'}`
 }
-function color(btn,v){paint.shade=v;document.querySelector('.selected')?.classList.remove('selected');btn.classList.add('selected')}
+function color(btn,v){paint.shade=v;tuneNib();document.querySelector('.swatch.selected')?.classList.remove('selected');btn.classList.add('selected')}
 function white(ctx){ctx.fillStyle='#fff';ctx.fillRect(0,0,800,560)}
 function trace(ctx,path,at=1){
  ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=path.size;ctx.strokeStyle=path.tint;ctx.beginPath()
+ if(path.dots.length===1){
+  ctx.fillStyle=path.tint
+  ctx.arc(...path.dots[0],path.size/2,0,Math.PI*2)
+  ctx.fill()
+  return
+ }
  ctx.moveTo(...path.dots[at-1]);path.dots.slice(at).forEach(pt=>ctx.lineTo(...pt));ctx.stroke()
 }
 function repaint(kit){
@@ -469,24 +492,43 @@ function setupPad(){
  let k=paint={archive,view:pad.getContext('2d'),store:archive.getContext('2d'),paths:[],shade:shades[0],fade:state.room.fade,fuel:state.room.finite?9000:Infinity}
  if(state.panel?.seed!=null)k.seed=firstLines(state.panel.seed)
  white(k.store);repaint(k)
- if(state.draft?.pic){let im=new Image();im.onload=()=>{k.back=im;k.store.drawImage(im,0,0);repaint(k)};im.src=state.draft.pic}
- function point(e){let b=pad.getBoundingClientRect();return [(e.clientX-b.left)*800/b.width,(e.clientY-b.top)*560/b.height]}
- function move(e){
- if(!path||finger!==e.pointerId||k.fuel<=0)return
- let pt=point(e),prev=path.dots.at(-1),cost=Math.max(2,Math.hypot(pt[0]-prev[0],pt[1]-prev[1]))
- k.fuel=Math.max(0,k.fuel-cost);if($('supply'))$('supply').value=k.fuel
- path.dots.push(pt);path.until=Date.now()+2000
- for(let ctx of [k.store,k.view])trace(ctx,path,path.dots.length-1)
- if(k.seed)repaint(k)
- stale=true
+ if(state.draft?.pic){let im=new Image();im.onload=()=>{k.back=im;k.store.drawImage(im,0,0);k.paths.forEach(p=>trace(k.store,p));repaint(k)};im.src=state.draft.pic}
+ tuneNib()
+ function point(e){
+  const bounds=pad.getBoundingClientRect()
+  return [(e.clientX-bounds.left-pad.clientLeft)*pad.width/pad.clientWidth,
+          (e.clientY-bounds.top-pad.clientTop)*pad.height/pad.clientHeight]
+ }
+ function deposit(pt,cost){
+  k.fuel=Math.max(0,k.fuel-cost)
+  if($('supply'))$('supply').value=k.fuel
+  path.dots.push(pt)
+  path.until=Date.now()+2000
+  trace(k.store,path,path.dots.length-1)
+  if(k.seed)repaint(k)
+  else trace(k.view,path,path.dots.length-1)
+  stale=true
  }
  pad.onpointerdown=e=>{
- if(path||k.fuel<=0)return
- finger=e.pointerId;pad.setPointerCapture(finger)
- path={dots:[point(e)],size:+$('brush').value,tint:k.shade};k.paths.push(path);move(e)
+  if(path||k.fuel<=0||e.button!==0)return
+  finger=e.pointerId
+  pad.setPointerCapture(finger)
+  path={dots:[],size:nibWidth,tint:k.shade}
+  k.paths.push(path)
+  deposit(point(e),2)
  }
- pad.onpointermove=move
- pad.onlostpointercapture=()=>{path=null;if(k.fade)setTimeout(()=>repaint(k),2050)}
+ pad.onpointermove=e=>{
+  if(!path||finger!==e.pointerId||k.fuel<=0)return
+  const pt=point(e),prev=path.dots.at(-1)
+  const span=Math.hypot(pt[0]-prev[0],pt[1]-prev[1])
+  if(span>0)deposit(pt,Math.max(2,span))
+ }
+ pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+  if(finger!==e.pointerId)return
+  path=null
+  finger=null
+  if(k.fade)setTimeout(()=>repaint(k),2050)
+ }
 }
 async function save(pages){
  let paper=document.createElement('canvas'),pen=paper.getContext('2d')
