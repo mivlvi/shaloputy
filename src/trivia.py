@@ -227,20 +227,20 @@ def roman(amount):
   out+=token*times
  return out
 for n in range(1,101):
- card('Римские числа',f'Запишите {roman(n)} обычными цифрами.',str(n))
+ card('Римские числа',f'Какое число обозначает римская запись {roman(n)}?',str(n))
  card('Римские числа',f'Как записать число {n*17} римскими цифрами?',roman(n*17),'Римская запись')
 for n in range(2,32):
  for factor in [3,5,7,9]:
   card('Счёт',f'{n} × {factor} + {n+1} = ?',str(n*factor+n+1))
   card('Счёт',f'Сколько будет {factor*5}% от {20*n}?',str(n*factor))
-  card('Логика',f'Какое число пропущено в арифметической прогрессии? {n}, {n+factor}, …, {n+factor*3}, {n+factor*4}',str(n+factor*2))
+  card('Логика',f'Какое число пропущено в арифметической прогрессии {n}, {n+factor}, …, {n+factor*3}, {n+factor*4}?',str(n+factor*2))
   card('Логика',f'Во дворе {n+factor} кур и кроликов. У них {n*2+4*factor} ног. Сколько кур?',str(n))
 for word in _shelves[0]:
  extras=[v for v in _extra.get(word,'').split('|') if v.isascii() and v]
  card('Перевод',f'Как по-английски «{word}»?','/'.join([lexicon[word],*extras]))
  if len(word)>=5:
   code=word[1::2]+word[::2]
-  if word!=code:card('Анаграммы',f'Переставьте буквы и найдите существительное — {code.upper()}',word+'/'+lexicon[word])
+  if word!=code:card('Анаграммы',f'Какое существительное получится, если переставить буквы в «{code.upper()}»?',word+'/'+lexicon[word])
 
 bluff_topics=[*list(shelves)[:6],*collection]
 shelves.update({title:cards[:] for title,cards in collection.items()})

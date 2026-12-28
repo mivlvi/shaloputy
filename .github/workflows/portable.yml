@@ -39,6 +39,7 @@ jobs:
       - run: python src/audit_invites.py
       - run: python src/audit_evening110.py
       - run: python src/audit_guides.py
+      - run: python src/audit_questions.py
       - run: python -m PyInstaller --noconfirm src/Шалопуты.spec
       - run: python packaging_tools/portable.py ${{ matrix.edition }}
       - uses: actions/upload-artifact@v4
