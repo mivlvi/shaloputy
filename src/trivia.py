@@ -246,10 +246,11 @@ bluff_topics=[*list(shelves)[:6],*collection]
 shelves.update({title:cards[:] for title,cards in collection.items()})
 from quiz_sections import assemble
 sections=assemble(shelves,decoys)
-from compendium import expand
+from compendium import expand, _lore_choices
 expand(sections,shelves,decoys,_atoms)
 from cinema import screenings
 screenings(sections,shelves,decoys)
+_lore_choices(sections,decoys)
 section_counts={topic:{tag:len(pack) for tag,pack in groups.items()} for topic,groups in sections.items()}
 options=defaultdict(set)
 for group in shelves.values():

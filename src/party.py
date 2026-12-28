@@ -86,7 +86,7 @@ class Table(Arena,FestivalGames):
   s.snapshots=[]
   s.turn=0;s.limit=0;s.hands={};s.deck=[];s.books=[];s.auto_wait=0
   s.autotime=0
-  s.config=room if not s.queue else dict(room,mode=s.queue[len(s.track)],rounds=1,count=3,typed=False,heat=1,subtopic='',topic=MIX if s.queue[len(s.track)]=='bluff' else 'Все темы')
+  s.config=room if not s.queue else dict(room,mode=s.queue[len(s.track)],rounds=1,count=3,heat=1,subtopic='',topic=MIX if s.queue[len(s.track)]=='bluff' else 'Все темы')
   s.order=list(seats)
   random.shuffle(s.order)
   s.kind=s.config['mode']

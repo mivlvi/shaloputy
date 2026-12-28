@@ -41,7 +41,7 @@ function configureExtras(r,pick){
  if(r.mode==='party'){
   return `<p>Нажимайте игры в нужном порядке. Чтобы убрать игру, нажмите ещё раз.</p><div class="row">${Object.entries(types).filter(([id])=>id!=='party').map(([id,[icon,title,min]])=>`<button class="ghost ${r.playlist.includes(id)?'active':''}" onclick="toggleLeg('${id}')">${icon} ${title} · ${duets.includes(id)?'2–4':min+'+'}</button>`).join('')}</div>
   <div class="sheet musiccard">${r.playlist.map((id,i)=>`<div class="spread"><b>${i+1}. ${types[id][1]} ${i===r.playlist.length-1?' ×2':''}</b><button class="ghost" onclick="toggleLeg('${id}')">×</button></div>`).join('')||'Пока пусто'}</div>
-  <div class="row">${pick('art','Рисунок',[20,30,45,60,75,90,120,180])}${pick('write','Ответ',[10,15,20,30,45,60])}</div><small>За этап играем один круг. В квизах по три вопроса. В «Умниках» три тура и финал.</small>`
+  <div class="row">${pick('art','Рисунок',[20,30,45,60,75,90,120,180])}${pick('write','Ответ',[10,15,20,30,45,60])}${r.playlist.includes('quiz')?quizLevel(r):''}</div><small>За этап играем один круг. В квизах по три вопроса. В «Умниках» три тура и финал.</small>`
  }
  let ink=['witness','hearing','scramble','crew','fakeart','tee','pitch','beast'].includes(r.mode)
  return `<div class="options">${pick('rounds',r.mode==='dream'?'Кругов':'Раундов',[1,2,3,4,5,6,8,10])}${ink?pick('art','Рисунок',[20,30,45,60,75,90,120,180]):''}${pick('write','Ответ',[10,15,20,30,45,60])}</div>${ink?'<small>Кисть, палитра и отмена доступны всем художникам.</small>':''}`

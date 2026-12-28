@@ -244,7 +244,7 @@ function guideSubstitutions(s){
   word:r.custom?'Выберите предложенное слово или напишите своё.':'Выберите одно из предложенных слов.',
   prize:free?'Голосование без таймера.':'На выбор рисунка 15 секунд.',
   stage:free?'За правильную догадку +100.':'Угадавшему от 20 до 100 очков. Чем раньше ответите, тем больше получите.',
-  quiz:r.typed?'Впишите ответ самостоятельно.':'Выберите один из четырёх вариантов.',
+  quiz:r.typed?'Сложный режим. Впишите ответ без подсказок.':'Простой режим. Выберите один из четырёх вариантов.',
   base:free?'За верный ответ +100.':'За верный ответ +100 и до 50 за скорость.',
   bluffStep:classic?'Выберите один настоящий ответ из списка. Свою выдумку выбрать нельзя.':'По очереди отмечайте чужие версии как правду или ложь. Настоящая версия одна.',
   bluffExample:classic?'Двое выбрали вашу ложь, а вы нашли правильный вариант. Вам 100 за блеф и 100 за разгадку.':'Вы узнали правду, но приняли и одну ложь. Из 100 остаётся 50. Если один друг поверил вам, итог — 100.',
@@ -364,6 +364,7 @@ document.head.append(guidePaint)
 function gameSummary(s,desc){
  const mode=s.room.mode
  const options=guideSubstitutions(s)
+ if(mode==='quiz')return options.quiz+' '+options.base
  const detail=({bluff:options.bluffStep,jukebox:options.musicStep,badtake:options.filmStep})[mode]
  if(detail)return guideSpeech[mode][1]+' '+detail
  if(mode==='highnoon'&&s.players.length===2)return 'Дождитесь зелёного сигнала и выстрелите первым. За фальстарт очко получит соперник.'

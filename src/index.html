@@ -78,7 +78,7 @@ const $=id=>document.getElementById(id),root=$('root'),esc=v=>String(v??'').repl
 
 const types={phone:['☎️','Телефон',3,'#c9bbff','Выберите слово и нарисуйте его. На догадки нет таймера. Ждём ответа каждого. Для каждой цепочки сначала сравните слова, затем выберите лучший рисунок. Точное совпадение засчитывается сразу.'],comic:['💥','Комиксы',2,'#ffda88','Придумайте завязку, затем продолжайте истории друзей. На фестивале купите выпуск, который понравился больше всего.'],stage:['🎤','Сцена',2,'#ffb9cf','Один рисует, остальные угадывают наперегонки. Каждый побывает художником. За верный ответ художник получает 30 очков.'],bot:['🤖','Робот',1,'#92ead3','Нарисуйте предмет для робота Кляксы. За первое, второе или третье совпадение вы получите 100, 60 или 30 очков.']}
 Object.assign(types,{
- quiz:['🎯','Квиз',1,'#a8defa','Выберите тему или сыграйте микс. Верный ответ приносит 100 очков, с таймером ещё до 50 за скорость. Можно отвечать текстом или выбрать один из четырёх вариантов.'],
+ quiz:['🎯','Квиз',1,'#a8defa','Выберите тему или сыграйте микс. Верный ответ приносит 100 очков, с таймером ещё до 50 за скорость. В простом режиме выберите ответ из четырёх, в сложном впишите свой.'],
  smart:['🧠','Умники',2,'#fec3a3','Три тура с голосованием за тему. Очки удваиваются во втором туре и утраиваются в третьем. В финале сделайте ставку и напишите ответ.'],
  bluff:['🎭','Впиши неправду',2,'#bde998','Впишите правдоподобную ложь в пропуск, а потом найдите настоящий ответ среди выдумок друзей. За каждого, кто поверит вам, +50.']
 })
@@ -103,7 +103,7 @@ function brainRules(r,pick){
  let total=chapters?.[r.subtopic]??active.reduce((count,t)=>count+(t==='Свои вопросы'?(r.topic===t?state.packs.quiz.length:0):state.counts[t]),0)
  return `<div class="options">${pick('write','На ответ',[10,15,20,30,45,60])}
  ${r.mode==='smart'?pick('heat','Вопросов за тур',[1,2,3,4,5]):pick('count','Вопросов',r.topic==='Свои вопросы'||r.subtopic||![3,5,7,10,15,20,25,30].includes(r.count)?Array.from({length:Math.min(30,total)},(_,i)=>i+1):[3,5,7,10,15,20,25,30])}
- ${r.mode==='quiz'?`<label><input type="checkbox" ${r.typed?'checked':''} onchange="adjust('typed',this.checked)">Писать ответы</label>`:''}</div>
+ ${r.mode==='quiz'?quizLevel(r):''}</div>
  <div class="spread"><b>${smart?'Темы для голосования':'Темы'}</b><small>Вопросов в подборке · ${total}</small></div>
  <div class="row themes">${chips}${catalog}</div>${splitter}
  ${r.topic==='Поп-микс'?'<small>Мемы, кино, игры и ещё семь популярных тем. '+(smart?'Выбирайте тему перед каждым туром.':'Темы идут в случайном порядке без повторов внутри десятки.')+'</small>':''}`
@@ -135,11 +135,17 @@ async function decide(el,cursor,believe){
  keys.forEach(btn=>btn.disabled=false)
 }
 
+function quizLevel(r){
+ return `<label>Сложность квиза<select id="quizLevel" onchange="adjust('typed',this.value==='hard')">
+ <option value="easy" ${r.typed?'':'selected'}>Простой · 4 варианта</option>
+ <option value="hard" ${r.typed?'selected':''}>Сложный · свой ответ</option>
+ </select></label>`
+}
 function challenge(s){
  if(['gap','judge','unmask'].includes(s.phase))return storyPanel(s)
  let stake=s.phase==='stake',topic=s.phase==='topic',made=s.phase==='invent',find=s.phase==='detect',review=s.phase==='explain'
  let options=stake?[0,25,50,100]:s.menu
- let header=topic?'Выберите тему тура':stake?'Ваша ставка на финал':made?'Придумайте ложный ответ':find?'Где правда?':review?'Разбор ответов':'Вопрос на скорость'
+ let header=topic?'Выберите тему тура':stake?'Ваша ставка на финал':made?'Придумайте ложный ответ':find?'Где правда?':review?'Разбор ответов':s.room.mode==='quiz'?(s.room.typed?'Сложный · введите ответ':'Простой · выберите ответ'):s.unlimited?'Вопрос':'Вопрос на скорость'
  let ribbon=s.room.mode==='smart'?(s.final?'Финал':('Тур '+s.heat+' · ×'+s.heat)):''
  let panel=`<div class="spread"><b class="chip">${ribbon} ${esc(s.subject)}</b><b>${header}</b></div>
  ${stake?'<p>Верный ответ приносит ставку и очки за скорость. Ошибка или пропуск забирают ставку. Выберите долю своих очков.</p>':''}

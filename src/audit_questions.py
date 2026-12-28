@@ -2,6 +2,7 @@ import re
 from types import SimpleNamespace
 from afterhours import festival_reel
 from arena import Arena
+from compendium import _lore
 from answers import folded
 from trivia import alternatives, sections, shelves
 
@@ -29,8 +30,51 @@ for subject, chapters in sections.items():
 
 hunter, = (row for row in shelves['Гарри Поттер'] if 'охотники забрасывают' in row[0])
 assert hunter[1][0] == 'Квоффл' and 'Quaffle' in hunter[1]
-assert {'Бладжер','Снитч'}.issubset(alternatives(hunter))
+assert 'Бладжер' in alternatives(hunter)
+invented = {folded(word) for rows in _lore.values() for _, words in rows for word in words.split()}
+mixed = 0
+for subject, chapters in sections.items():
+    screen.subject = subject
+    for label in chapters.keys() & _lore.keys():
+        for cast, _ in _lore[label]:
+            for row in chapters[label]:
+                if row[1][0] not in cast.split():
+                    continue
+                screen.item = row
+                picks = alternatives(row)
+                assert len(set(cast.split()).intersection(picks)) == 1, row
+                assert len(invented.intersection(map(folded, picks))) == 2, row
+                assert all(not Arena.valid(screen, choice) for choice in picks), row
+                assert all(Arena.valid(screen, spelling) for spelling in row[1]), row
+                mixed += 1
+print(mixed, 'lore questions with two invented distractors')
 bonus = [frame for label in ('adult','friends') for frame in festival_reel({label: True})]
 for frame in bonus:
     inspect_card(*frame)
 print(sum(map(len,shelves.values())), 'quiz cards and', len(bonus), 'bonus questions passed')
+
+import os
+os.environ['PARTY_TEST']='yes'
+import party
+bench=party.app.test_client()
+seat='f'*32
+def dispatch(move, guest=False, **fields):
+    packet=dict(action=move,host='' if guest else party.master,key=seat if guest else '',stamp=party.table.stamp,**fields)
+    snapshot=bench.post('/play',json=packet).get_json()
+    assert 'error' not in snapshot, snapshot.get('error')
+    return snapshot
+dispatch('join',True,name='Гость')
+for mode in ('quiz','party'):
+    for manual in (False,True):
+        room=dict(party.room,mode=mode,typed=manual,playlist=['quiz','bot'],untimed=True)
+        desk=dispatch('start',room=room)
+        client=dispatch('state',True)
+        assert desk['menu']==client['menu'] and len(client['menu'])==(0 if manual else 4)
+        right=party.table.item[1][0]
+        entry=dict(line=right,finish=True)
+        touch=dict(vote=0 if manual else client['menu'].index(right))
+        assert dispatch('submit',True,**(touch if manual else entry))['phase']=='question'
+        reveal=dispatch('submit',True,**(entry if manual else touch))
+        assert reveal['phase']=='explain' and reveal['results'][0]['hit']
+        dispatch('reset')
+print('Quiz and tournament input modes passed')

@@ -81,6 +81,7 @@ class Arena(TallTales):
  def respond(s,key,data,line):
   if s.odd:return s.record_tale(key,data,line)
   if key in s.done or s.phase=='explain':return
+  if s.kind=='quiz' and s.phase=='question' and s.rules['typed'] and 'vote' in data:return
   if s.phase in ('invent','question') and (s.phase=='invent' or not s.menu):
    s.drafts[key]=dict(line=line)
    if not data.get('finish') or not folded(line):return
