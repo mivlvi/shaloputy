@@ -165,12 +165,12 @@ function settingsSound(k){
  keysound(523);$('soundbar').innerHTML=hostAudio()
 }
 function soundCue(s){
- if(!s.host||cueId===s.stamp)return
+ if((!s.host&&!s.me)||cueId===s.stamp)return
  cueId=s.stamp
  narrateGuide(s)
  if(s.phase==='brief')return
  if(typeof studioCue==='function'&&typeof punchlines!=='undefined')studioCue(s)
- if(s.phase==='lobby'||s.panel?.clip)return
+ if(!s.host||s.phase==='lobby'||s.panel?.clip)return
  const finish=s.phase==='end'
  ;(finish?[392,494,587,784,988]:[494,659]).forEach((f,i)=>keysound(f,.115*i))
 }

@@ -209,6 +209,7 @@ let lastRoundTrip
 function send(action='',extra={}){
  let packet={host,key,action,stamp:state.stamp,shown:state.pages?.length,panel:!!state.panel,restore:!last,...extra}
  queue=queue.then(async()=>{
+ if(state.host&&typeof micMode==='function')packet.commonVoice=micMode()!=='off'&&micLevel()>0
  if(lastRoundTrip!==undefined&&state.me){packet.rtt=lastRoundTrip;lastRoundTrip=undefined}
  const measure=!action&&!state.host&&state.me
  const sentAt=performance.now()
@@ -331,7 +332,7 @@ function syncBreak(s){
   $('breakNote').textContent=manager?'Игра остановлена у всех.':'Ждём, когда ведущий или админ продолжит игру.'
   $('unhold').hidden=!manager
   room.showModal()
-  if(s.host&&typeof stopMic==='function')stopMic()
+  if(typeof stopMic==='function')stopMic()
   if(paint){
    paint.release?.()
    if(paint.fade)paint.frozenAt=Date.now()
@@ -373,6 +374,7 @@ function render(){
  if(!inHall&&$('inviteCard').open)$('inviteCard').close()
  if(!s.host&&inHall&&s.invite)$('status').insertAdjacentHTML('beforeend',`<button id="portalButton" onclick="inviteGuests()"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h6v6H1zM13 1h6v6h-6zM1 13h6v6H1zM11 10v4h4v5m4-9v5m-8 2v3M1 10h6"/></svg>Пригласить</button>`)
  if(s.host)$('status').insertAdjacentHTML('beforeend',`<div id="soundbar" class="row">${hostAudio()}</div>${inHall?`<label class="ageSwitch" title="Для всех игр с тематическими заданиями">Темы <select id="audience" onchange="state.room.friends=this.value==='pals';adjust('adult',this.value==='late')"><option value="base">🟢 Семейный</option><option value="pals" ${r.friends?'selected':''}>🟡 Для друзей</option><option value="late" ${r.adult?'selected':''}>🔴 Без тормозов 18+</option></select></label>`:''}`+(!inHall&&s.phase!=='brief'?`<button class="ghost" onclick="send('auto')">${r.automatic?'Авто ✓':'Вручную'}</button><span id="autotimer"></span>`:''))
+ if(s.me&&!s.host&&typeof presenterOptions==='function')$('status').insertAdjacentHTML('beforeend',presenterOptions())
  if(visitor)guest();else if(inHall)lobby();else if(s.phase==='brief')leadIn(s);else game()
  if((s.host||s.remote)&&!inHall&&s.phase!=='end')$('status').insertAdjacentHTML('beforeend',`<button id="hold" class="yellow" onclick="send('pause')">⏸ Пауза</button>`)
  if(inHall&&(s.host||s.me))$('status').insertAdjacentHTML('beforeend',motionButton())
@@ -385,11 +387,12 @@ function render(){
   $('status').insertAdjacentHTML('beforeend',controls)
  }
  }
+ if($('micStatus'))$('micStatus').textContent=micStatus()
  syncBreak(s)
  if(s.paused)return
  partyPulse(s)
  if($('guessTune'))markMusic(s)
- if(s.phase!=='brief'&&s.host&&typeof checkWait==='function'&&typeof punchlines!=='undefined')checkWait(s)
+ if(s.phase!=='brief'&&(s.host||s.me)&&typeof checkWait==='function'&&typeof punchlines!=='undefined')checkWait(s)
  if($('autotimer'))$('autotimer').textContent=s.autoLeft?'Дальше через '+s.autoLeft+' с':''
  if($('checked')){$('checked').max=s.checks;$('checked').value=s.checked;$('checkCount').textContent='Ответов · '+s.checked+' / '+s.checks}
  if($('headCount'))filterShelf(lane)
@@ -601,14 +604,12 @@ async function save(pages){
 }
 </script><script src="/more.js"></script><script src="/pairs.js"></script><script src="/arcade.js"></script><script src="/midnight.js"></script><script src="/masks.js"></script><script src="/spotlight.js"></script><script src="/evening.js"></script><script src="/howto.js"></script><script>
 async function openStage(){
- if(host&&location.hostname==='127.0.0.1'){
-  for(const file of ['studio','control'])await new Promise(resolve=>{
+ for(const file of ['studio','control'])await new Promise(resolve=>{
    const player=document.createElement('script')
    player.onload=resolve;player.onerror=resolve
    player.src='/booth/'+file+'.js'
    document.head.appendChild(player)
   })
- }
  pulse()
 }
 openStage()

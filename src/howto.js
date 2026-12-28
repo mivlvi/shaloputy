@@ -310,28 +310,27 @@ function leadIn(s){
  const next=tournament?'К первой игре':'Начать раунд'
  root.innerHTML=`<div class="guideIntro stack">
  <div class="guideBar spread"><b>Перед стартом · таймер ждёт</b>
- ${s.host?'<button id="sayGuide" class="ghost" onclick="narrateGuide(state,true)">🔊 Повторить</button>':''}
+ ${s.host||s.me?'<button id="sayGuide" class="ghost" onclick="narrateGuide(state,true)">🔊 Повторить</button>':''}
  ${control?`<button id="startAfterGuide" class="primary" onclick="send('next')">${next} →</button>`:'<small>Ждём старта от ведущего</small>'}</div>
  ${guideCard(s,s.room.mode)}</div>`
 }
 let guideReading=false
 function narrateGuide(s,manual=false){
- if(!s.host||typeof stopMic!=='function')return
+ if(s.paused||typeof stopMic!=='function')return
  if(guideReading){stopMic();guideReading=false}
  if(s.phase!=='brief')return
  stopMic()
  if(micMode()==='off'||!micLevel()){
-  if(manual)note('Включите голос и громкость ведущего')
+  if(manual)note('Откройте «Ведущий» и включите озвучку на этом устройстве')
   return
  }
  const [clip,line]=guideSpeech[s.room.mode]
  guideReading=true
  if(micMode()==='system'&&localLine(line))return
- const sound=boothPlayer=new Audio('/booth/'+clip)
- sound.volume=micLevel()
+ const sound=boothClip(clip),take=sound.src
  sound.onended=()=>{if(boothPlayer===sound)boothPlayer=null}
- sound.play().catch(()=>{
-  if(boothPlayer!==sound)return
+ sound.play().catch(err=>{
+  if(boothPlayer!==sound||take!==sound.src||err.name==='AbortError')return
   boothPlayer=null
   if(!localLine(line))note('Нажмите «Повторить», чтобы включить объяснение')
  })

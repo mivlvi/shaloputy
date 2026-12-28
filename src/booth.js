@@ -1,24 +1,56 @@
 const usedLines=new Map()
 let boothPlayer=null,boothSpeech=null,lastKind='',lastTurn=0,lastAir=-Infinity,previousCue=''
-function micLevel(){return Math.max(0,Math.min(1,Number(localStorage.micGain??.85)))}
-function micMode(){return localStorage.hostVoice||'studio'}
-function micTalk(){return localStorage.hostTalk||'normal'}
+function micKey(field){return state.host?field:'guest.'+field}
+function micLevel(){return Math.max(0,Math.min(1,Number(localStorage[micKey('micGain')]??.85)))}
+function micRoute(){
+ if(state.host)return localStorage.hostVoice==='off'?'off':'common'
+ return localStorage['guest.route']||'common'
+}
+function micMode(){
+ if(micRoute()!==(state.host?'common':'here'))return 'off'
+ return localStorage[micKey('hostVoice')]||'studio'
+}
+function micTalk(){return localStorage[micKey('hostTalk')]||'normal'}
+function micStatus(){
+ if(micRoute()==='off')return 'выкл.'
+ if(micRoute()==='here')return 'у меня'
+ return !state.host&&state.commonVoice===false?'на ПК выкл.':'общий'
+}
 function presenterOptions(){
  const menu=(key,caption,selected,options)=>`<label>${caption}<select id="${key}" onchange="setMic(this.id,this.value)">${options.map(([value,name])=>`<option value="${value}" ${value===selected?'selected':''}>${name}</option>`).join('')}</select></label>`
- return `<details id="onAir"><summary>🎙 Ведущий · ${micMode()==='off'?'выкл.':micMode()==='system'?'системный':'шоу'}</summary><div class="boothCard stack">
- ${menu('hostVoice','Озвучка',micMode(),[['studio','Шоу · нейроголос'],['mix','Шоу + имена и слова'],['system','Системный голос'],['off','Выключить']])}
+ const routes=state.host?[['common','Общий · с этого ПК'],['off','Выключить на ПК']]:[['common','Общий · с ПК ведущего'],['here','На этом устройстве'],['off','Выключить у меня']]
+ const active=micMode()!=='off'
+ return `<details id="onAir"><summary>🎙 Ведущий · <span id="micStatus">${micStatus()}</span></summary><div class="boothCard stack">
+ ${menu('route','Где слушать',micRoute(),routes)}
+ <small>${state.host?'Каждый игрок может включить голос у себя, даже если на ПК он выключен.':micRoute()==='here'?'Личная озвучка. Чтобы избежать эха, используйте наушники.':micRoute()==='common'?'Голос звучит только с общего ПК. Для личной озвучки выберите «На этом устройстве».':'Здесь ведущий выключен. Звук на других устройствах не изменится.'}</small>
+ ${active?`${menu('hostVoice','Озвучка',micMode(),[['studio','Шоу · нейроголос'],['mix','Шоу + имена и слова'],['system','Системный голос']])}
  ${menu('hostTalk','Как часто',micTalk(),[['sparse','Начало и финал'],['normal','По ходу игры'],['chatty','Больше шуток']])}
- <label>Громкость<input id="micGain" type="range" min="0" max="1" step="0.05" value="${micLevel()}" oninput="localStorage.micGain=this.value;if(boothPlayer)boothPlayer.volume=+this.value"></label>
- <button class="yellow" id="tryMic" onclick="previewMic()" ${state.panel?.clip||micMode()==='off'?'disabled':''}>▶ Проба голоса</button>
- ${state.phase==='lobby'?`<button class="ghost" id="tryLocal" onclick="sampleLocal()" ${micMode()==='off'?'disabled':''}>▶ Мой MP3</button>`:''}
- <small>В режиме «Больше шуток» ведущий подкалывает игроков и себя. В «Шоу» имя появляется на экране, в «Шоу + имена» его произносит системный голос.</small></div></details>`
+ <label>Громкость<input id="micGain" type="range" min="0" max="1" step="0.05" value="${micLevel()}" oninput="localStorage[micKey(this.id)]=this.value;if(boothPlayer)boothPlayer.volume=+this.value;if(!+this.value)stopMic()"></label>
+ <button class="yellow" id="tryMic" onclick="previewMic()" ${state.panel?.clip?'disabled':''}>▶ Проба голоса</button>
+ ${state.host&&state.phase==='lobby'?'<button class="ghost" id="tryLocal" onclick="sampleLocal()">▶ Мой MP3</button>':''}`:''}
+ <button class="ghost" onclick="$('onAir').open=false">Готово</button></div></details>`
 }
 function setMic(key,value){
  stopMic()
- localStorage[key]=value
- $('soundbar').innerHTML=hostAudio()
+ if(state.host&&key==='route'){
+  if(value==='off'){
+   localStorage.savedVoice=micMode()
+   localStorage.hostVoice='off'
+  }else localStorage.hostVoice=localStorage.savedVoice||'studio'
+ }else localStorage[micKey(key)]=value
+ $('onAir').outerHTML=presenterOptions()
  $('onAir').open=true
- if(key==='hostVoice'&&value!=='off'&&!state.panel?.clip)previewMic()
+ if(state.host&&key==='route')send()
+ if(key==='hostTalk'||micMode()==='off'||state.panel?.clip)return
+ if(state.phase==='brief')narrateGuide(state,true)
+ else previewMic()
+}
+const voiceDeck=new Audio()
+function boothClip(code){
+ voiceDeck.onplaying=voiceDeck.onended=null
+ voiceDeck.src='/booth/'+code+(state.host?'?take=2':'?builtIn=1')
+ voiceDeck.volume=micLevel()
+ return boothPlayer=voiceDeck
 }
 function rotateLine(cue){
  const tray=punchlines[cue]
@@ -63,7 +95,7 @@ function localLine(text){
  return true
 }
 function deliver(cue,custom='',demo=false,guest=null){
- if(!state.host||state.panel?.clip||micMode()==='off'||!micLevel())return
+ if(state.paused||state.panel?.clip||micMode()==='off'||!micLevel())return
  const mood=state.room?.adult?'late':state.room?.friends?'pals':''
  const spot=mood&&micTalk()==='chatty'&&(cue==='ribNom'?'Nom':cue.startsWith('ribSelf')?'Self':'')
  const item=rotateLine(spot&&(demo||Math.random()<.66)?mood+spot:cue)
@@ -77,15 +109,14 @@ function deliver(cue,custom='',demo=false,guest=null){
   if(localLine(custom||script)){micCaption(guest?script:custom||script,guest);return}
   if(demo)note('Нет локального русского голоса. Включена запись.')
  }
- const player=boothPlayer=new Audio('/booth/'+id+'?take=2')
- player.volume=micLevel()
+ const player=boothClip(id),take=player.src
  player.onplaying=()=>{if(boothPlayer===player)micCaption(script,guest)}
  player.onended=()=>{if(boothPlayer===player){boothPlayer=null;liveTease='';micCaption()}}
  player.play().catch(err=>{
-  if(boothPlayer!==player)return
+  if(boothPlayer!==player||take!==player.src||err.name==='AbortError')return
   boothPlayer=null
   micCaption()
-  if(err.name==='NotAllowedError')note('Нажмите на экран ПК, чтобы разрешить звук.')
+  if(err.name==='NotAllowedError')note('Откройте «Ведущий» и нажмите «Проба голоса», чтобы разрешить звук.')
   else if(!localLine(script))note('Не удалось воспроизвести реплику')
  })
 }
@@ -257,7 +288,7 @@ function playAside(s,pick){
 function pauseForAside(s,pick){
  const started=performance.now()
  function tryLater(){
-  if(state.stamp!==s.stamp||!state.host||state.panel?.clip||micTalk()!=='chatty'||micMode()==='off'||!micLevel())return
+  if(state.stamp!==s.stamp||state.paused||state.panel?.clip||micTalk()!=='chatty'||micMode()==='off'||!micLevel())return
   if(performance.now()-started>6000||s.left&&state.left<3)return
   if(boothPlayer||boothSpeech||performance.now()-lastAir<3200){
    boothDelay=setTimeout(tryLater,250)
@@ -269,7 +300,7 @@ function pauseForAside(s,pick){
 }
 function checkWait(s){
  const book=banterBook
- if(!s.host||micMode()==='off'||micTalk()!=='chatty'||!micLevel()||s.panel?.clip)return
+ if(s.paused||micMode()==='off'||micTalk()!=='chatty'||!micLevel()||s.panel?.clip)return
  const drawing=s.phase==='draw'||s.panel?.action==='sketch'&&s.panel.needed===s.players.length
  if(!drawing&&!['guess','question','story'].includes(s.phase))return
  const now=performance.now()
@@ -294,6 +325,7 @@ function checkWait(s){
 
 
 function studioCue(s){
+ if(!s.host&&micMode()==='off'){lastKind='';restartAsides();return}
  clearTimeout(boothDelay)
  if(liveTease==='ribCanvas'||liveTease==='ribWait')stopMic()
  const mode=s.room.mode
@@ -333,12 +365,12 @@ document.body.insertAdjacentHTML('beforeend','<div id="micCaption" hidden></div>
 document.head.insertAdjacentHTML('beforeend',`<style>
 #onAir{position:relative;z-index:25}#onAir summary{cursor:pointer;list-style:none;padding:9px 13px;background:#fff;border:2px solid #302044;border-radius:16px;font-weight:700;font-size:15px}
 #onAir[open] summary{background:#ffde84}
-.boothCard{position:absolute;top:calc(100% + 9px);right:0;width:min(310px,88vw);padding:16px;background:#fff;border:3px solid #302044;border-radius:20px;box-shadow:0 6px #30204433;text-align:left}
+.boothCard{position:absolute;top:calc(100% + 9px);right:0;width:min(310px,88vw);max-height:74dvh;overflow:auto;overscroll-behavior:contain;padding:16px;background:#fff;border:3px solid #302044;border-radius:20px;box-shadow:0 6px #30204433;text-align:left}
 .boothCard label{display:grid;gap:4px}.boothCard select,.boothCard input{width:100%;min-width:0}
 .ribName{display:inline-flex;align-items:center;gap:7px;vertical-align:middle;border-radius:20px;padding:3px 12px 3px 4px;margin-right:10px;background:#ffcf77;color:#241842;font-size:.95em;animation:ribBounce .35s ease-out}
 .ribName i,.ribName i>*{display:inline-flex;width:32px;height:32px}
 @keyframes ribBounce{from{transform:rotate(-6deg) scale(.8)}70%{transform:rotate(3deg) scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.ribName{animation:none}}
 #micCaption{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);border-radius:18px;background:#211a42ef;color:white;font-size:clamp(15px,1.3vw,22px);font-weight:600;max-width:90%;width:max-content;padding:12px 19px;text-align:center;z-index:22;pointer-events:none;box-shadow:0 4px 20px #23143e33}
-@media(max-width:850px){.boothCard{position:fixed;top:18vh;right:5vw}}
+@media(max-width:850px){.boothCard{position:fixed;top:10dvh;right:5vw}}
 </style>`)

@@ -15,7 +15,19 @@ crowd=[letter*32 for letter in 'abcd']
 for seat,who in enumerate(crowd):knock(who,'join',name='Guest'+str(seat),face=57-seat)
 assert [guest["face"] for guest in knock()["players"]]==[57,56,55,54]
 knock(verb='director',name='Guest1')
+knock(commonVoice=False)
+assert knock(crowd[1],commonVoice=True)['commonVoice'] is False
+knock(commonVoice=True)
+assert knock(crowd[2])['commonVoice'] is True
+def from_phone(resource):
+    return bench.get(resource,environ_base={'REMOTE_ADDR':'192.168.1.12'})
+for script_name in ('control.js','studio.js'):
+    assert from_phone('/booth/'+script_name).status_code==200
+assert from_phone('/booth/preview').status_code==403
+assert from_phone('/listen/preview').status_code==403
+assert from_phone('/booth/unknown').status_code==404
 for title,(voice,phrase) in takes.items():
+    assert from_phone('/booth/'+voice).data==app.studio.read(voice+'.mp3')
     record=bench.get('/booth/'+voice)
     assert record.status_code==200 and len(record.data)>2000 and phrase,title
     settings=dict(app.room,mode=title,explain=True,automatic=True,playlist=['quiz','phone'],flavours={})

@@ -59,6 +59,7 @@ master=secrets.token_urlsafe(24)
 urls=[]
 doors=[]
 shared_slot=0
+common_voice=None
 seats={}
 room=dict(mode='phone',explain=False,untimed=False,reactions=True,region='all',movieText=False,songInput=False,adult=False,friends=False,flavours=({'jukebox':library} if len(records({'adult':False}))>=4 else {}),maskTopic=mask_topics[0],maskCap=10,forehead=False,art=int(os.getenv('RISOVKA_ART','75')),write=30,hard=False,custom=True,fade=False,finite=False,pen=False,rounds=1,count=10,heat=3,topic="Все темы",subtopic="",typed=False,automatic=False,playlist=["quiz","meme","near","bluff","quip"])
 minimum=dict(phone=3,comic=2,stage=2,bot=1,quiz=1,smart=2,bluff=2)
@@ -412,10 +413,12 @@ def extras_ui():return send_file(home/'evening.js',max_age=0)
 def avatar_client():return send_file(home/'avatars.js',max_age=0)
 @app.get('/booth/<code>')
 def booth(code):
- if request.remote_addr!='127.0.0.1':abort(403)
  if code=='control.js':return send_file(home/'booth.js',max_age=0)
  if code=='studio.js':return send_file(home/'studio.js',max_age=0)
  if code!='preview' and (not re.fullmatch('[a-f0-9]{16}',code) or code+'.mp3' not in studio.NameToInfo):abort(404)
+ if request.remote_addr!='127.0.0.1' or request.args.get('builtIn'):
+  if code=='preview':abort(403)
+  return send_file(io.BytesIO(studio.read(code+'.mp3')),mimetype='audio/mpeg',max_age=0)
  folder=Path(sys.executable).parent if getattr(sys,'frozen',False) else home.parent
  custom=folder/'Голос'/('Проба.mp3' if code=='preview' else code+'.mp3')
  if custom.is_file() and 512<custom.stat().st_size<10000000:
@@ -469,12 +472,13 @@ def qr(slot):
  return send_file(img,mimetype='image/png',max_age=0)
 @app.post('/play')
 def play():
- global table,shared_slot
+ global table,shared_slot,common_voice
  data=request.get_json()
  key=str(data.get('key',''))
  host=request.remote_addr=='127.0.0.1' and data.get('host')==master
  action=data.get('action')
  with lock:
+  if host and type(data.get('commonVoice')) is bool:common_voice=data['commonVoice']
   table.tick()
   if key in seats:
    seat=seats[key]
@@ -589,6 +593,7 @@ def play():
    if action=='album' and table.phase=='prize' and (host or key in seats):return dict(album=table.books[table.turn])
    if action=='album' and (host or key in seats) and table.phase=='end' and table.kind in ('phone','comic') and type(data.get('index'))==int and 0<=data['index']<len(table.books):return dict(album=table.books[data['index']])
   snapshot=table.view(key,host)
+  if key in seats:snapshot['commonVoice']=common_voice
   if urls and not host and table.phase=='lobby':
    portal=request.host_url.rstrip('/')
    door=urls.index(portal) if portal in urls else shared_slot
