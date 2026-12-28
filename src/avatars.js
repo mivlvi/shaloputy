@@ -114,6 +114,66 @@ function fillWardrobe(){
 }
 fillWardrobe()
 
+function pixelGuests(){
+ const ink='#1c1926',cream='#fff4e6'
+ const layer=(paint,edges)=>`<path fill="${paint}" d="${edges}"/>`
+ const badge=(alt,tint,art)=>faces.push(`<svg class="pal" viewBox="0 0 40 40" role="img" aria-label="${alt}"><circle cx="20" cy="20" r="19" fill="${tint}"/><g shape-rendering="crispEdges">${art}</g></svg>`)
+ const flip=art=>`<g transform="translate(40 0) scale(-1 1)">${art}</g>`
+ const twice=art=>art+flip(art)
+ const squint=layer(ink,'M6 17h2v-2h10v1h1v3H6zM9 13h7v1H9z')+layer('#ffeec0','M8 17h2v1H8zM15 16h2v2h-2zM12 16h1v1h-1z')
+ badge('Пиксельная ухмылка','#ebd29c',
+   `<g class="wryArch">${layer(ink,'M6 12v-2h2V9h6v1h4v2h-5v-1H8v1z')}</g>`+
+   layer(ink,'M22 10h4V9h5v1h2v2h-3v-1h-4v1h-4z')+twice(squint)+
+   layer(ink,'M12 26h1v1h7v-1h4v-1h3v-1h2v1h-1v1h-2v1h-3v1H13v1h-1zM31 22h1v2h-1v5h-1v-6h1z'))
+ const calico=layer(ink,'M5 5h4v2h4v2h3v2h10V9h3V7h3V5h3v16h2v8h-2v3h-2v5H7v-5h2v-4H7v-5H5z')+
+   layer('#cab9b7','M7 8h2v1h4v2h3v2h11v-2h3V9h3v13h2v6h-2v3h-2v4H9v-3h2v-5H9v-6H7z')+
+   layer(cream,'M12 15h5v-2h13v3h3v6h2v5h-3v2H17v-2h-4v-5h-2z')+
+   layer('#97603d','M7 7h2v2h4v2h3v2h7v1h-3v2h-3v2h-3v3h-3v5H9v-4H7zM29 12h4v6h-2v-3h-2z')+
+   layer('#f4a8aa','M7 9h2v2h3v3h2v2h-2v2H9v-3H7zM30 11h2V9h1v6h-2v-2h-1z')
+ const stare=layer(ink,'M13 18h2v-2h5v5h-8v-2h1zM26 18h2v-2h4v5h-6zM18 25h2v1h9v-1h1v2H19v-1h-1zM23 23h1v3h-1z')+
+   layer('white','M16 17h2v2h-2zM29 17h2v2h-2z')+layer('#b66675','M22 22h4v1h-1v1h-2v-1h-1z')
+ const yowl=layer(ink,'M13 17h2v-2h4v1h1v2h-7zM27 16h4v-2h2v4h-6zM16 23h2v-2h3v-1h7v1h2v2h2v7h-2v2h-3v1h-6v-1h-3v-2h-2z')+
+   layer('#572e30','M18 24h2v-2h8v2h2v5h-2v2h-8v-2h-2z')+layer('#c66b67','M20 29h3v-1h4v1h1v2h-8z')+layer('#df8590','M22 18h4v1h-1v1h-2v-1h-1z')
+ badge('Кот открывает рот','#ffbc80',`<g class="mewRest">${calico+stare}</g><g class="mewPop" transform="translate(0 -2)">${calico+yowl}</g>`)
+ const loaf=layer('#151825','M3 21h1v-4h2v-3h3v-2h4v-2h12v2h4v3h4v5h2v9h-3v3h-5v2H12v-2H7v-2H4v-3H3z')+
+   layer('#36364a','M5 20h1v-3h2v-2h3v-2h5v-1h6v2h-8v1h-3v2H9v3H7v6H5z')
+ const ruff=layer('#ebe5de','M22 22h12v5h-2v2h-2v3h-2v-3h-2v-2h-2v-2h-2z')
+ const tail=layer('#48465b','M9 23h3v3h3v2h10v-2h4v3h-2v1H13v-2h-2v-2H9z')+layer(cream,'M25 25h4v3h-4z')
+ const head=layer('#171923','M18 7h3v1h4v2h6V8h3V6h2v9h2v6h-2v2h-3v2h-8v-1h-4v-2h-2v-9h-1z')
+ const look=layer('#b3e780','M22 16h5v3h-4v-1h-1zM31 16h5v2h-1v1h-4z')+layer(ink,'M24 16h2v2h-2zM32 16h2v2h-2z')+layer(cream,'M25 22h7v-1h2v2h-2v1h-6v-1h-1zM20 20h5v1h-5z')+layer('#81788c','M28 20h3v1h-1v1h-1v-1h-1z')
+ const front=`<g transform="translate(-8 0)">${ruff+head+look}</g>`
+ const straight=layer('#171923','M8 24h2v-6h3v-3h12v2h4v4h2v10h-3v3H11v-3H8z')
+ const profile=loaf+ruff+head+look
+ const side=loaf+head+layer('#b3e780','M32 16h5v2h-2v1h-3z')+layer('#191625','M34 16h1v2h-1z')
+ const back=head+loaf+tail
+ const spin=[profile,straight+front,flip(profile),flip(side),flip(back),`<g transform="translate(-8 0)">${head}</g>`+straight+tail,back,side]
+ badge('Кот крутится вокруг своей оси','#a2e8de',spin.map((art,step)=>`<g class="loafFrame" style="--step:${step}">${art}</g>`).join(''))
+ const black=layer('#15131c','M5 16h2v-3h2v-3h2V6h2V4h2v3h2v2h9V7h4V5h3v9h-1v4h2v8h-2v5h2v4H5z')
+ const ring=layer('white','M12 22h1v-1h4v1h1v4h-1v1h-4v-1h-1z')+layer('#15131c','M13 22h4v4h-4z')
+ const bib=layer(cream,'M9 29h3v1h6v1h5v-1h5v1h2v1h-5v2h-2v2h-2v-2h-6v-1h-3v-2H9z')
+ const wheel=Array.from({length:8},(_,slot)=>`<rect transform="rotate(${slot*45} 21 15)" x="20" y="9" width="2" height="3" opacity="${.22+slot*.11}" fill="white"/>`).join('')
+ badge('Кот с индикатором загрузки','#c6c5dc',black+twice(ring)+bib+layer('#66566e','M19 27h3v1h-1v1h-1v-1h-1z')+`<g class="catBuffer">${wheel}</g>`)
+ const tearFace=layer('#422d29','M8 5h4v2h3v2h3V8h8v2h2V8h3V6h4v10h-1v3h2v4h2v6h-2v3h1v5H7v-4h2v-3H6V20h2v-4h2v-2H8z')+
+   layer('#b57a50','M10 7h2v2h3v2h4v-1h6v2h4v-2h3V8h1v9h-1v2h2v4h2v5H8v-7h2v-4h2v-3h-2z')+
+   layer('#f4b39b','M10 9h2v2h2v3h-3v-1h-1zM30 13h2v-2h1v5h-3z')+
+   layer(cream,'M8 25h5v-2h3v-3h2v-3h4v2h2v3h3v3h9v3h-2v5h1v2H9v-3h2v-3H8z')+
+   layer('#493030','M17 25h4v1h-1v2h2v1h2v-1h1v2h-4v-1h-3v1h-4v-2h1v1h2v-1h1v-2h-1z')+layer('#f29798','M18 25h2v1h-2z')
+ const gleam=layer('#2a2833','M10 22h1v-2h2v-1h3v2h1v4h-7z')+layer('#525063','M11 23h5v2h-5z')+layer('white','M12 20h2v2h-2zM15 22h1v1h-1z')
+ const paw=layer('#63423d','M2 28h2v-3h2v-3h3v6h2v6H8v2H5v-2H3v-2H2z')+layer(cream,'M4 28h2v-2h1v-2h1v5h2v3H8v2H6v-2H4z')+layer('#dfb5ac','M5 29h3v1H5zM7 31h2v1H7z')
+ badge('Кот со слезинками','#bcd9ff',tearFace+twice(gleam)+twice(layer('#23bcf5','M10 24h3v2h-3z'))+
+   `<g class="catTear">${layer('#25b9f1','M28 25h2v2h1v2h-3z')+layer('white','M29 27h1v1h-1z')}</g><g class="tearPaw">${paw}</g>`)
+ const ginger=layer(ink,'M6 4h3v2h4v2h12v2h4V8h4V6h2v10h-2v4h1v8h-2v3h2v6H3v-5h2v-4h2V17h2v-4H7V9H6z')+
+   layer('#fffdf7','M8 7h1v1h4v2h12v2h5v-2h3v5h-2v6h1v6h-2v4h2v4H5v-2h2v-4h2V18h2v-6H9V9H8z')+
+   layer('#b67242','M13 10h12v2h5v3h-2v4h-6v-2h-2v-4h-2v2h-2v1h-2v2h-2v-5h1z')+
+   layer('#ff93b9','M8 8h1v2h2v2H9v-1H8zM29 14h2v-2h1v-2h1v6h-4zM15 26h3v1h-3z')+
+   layer(ink,'M10 27h1v1h2v1h3v-2h1v2h5v-1h2v1h-1v1h-9v-1h-3v-1h-1zM8 32h4v1H8zM12 33h2v2h-2z')
+ const cool=layer('#100f1a','M4 18h4v1h7v1h5v-1h12v3h-2v2h-2v2h-7v-1h-2v-2h-3v1h-2v1H8v-1H6v-2H4z')+
+   layer('#484865','M7 20h3v1H8v1H7zM22 20h4v1h-3v1h-1z')
+ const push=layer(ink,'M26 34v-6h2v-3h-1v-3h2v-2h3v1h2v2h2v3h2v8z')+layer('#fffdf7','M28 34v-5h2v-4h-2v-2h2v-1h2v1h2v3h2v8z')+layer(ink,'M30 24h1v2h2v1h-3z')
+ badge('Кот поправляет очки','#ffd770',ginger+`<g class="shadyLens">${cool}</g><g class="shadyPaw">${push}</g>`)
+}
+pixelGuests()
+
 function revealMask(){
  const shelf=document.querySelector('.faces')
  const tile=shelf?.querySelector('.on')
@@ -140,7 +200,28 @@ closet.textContent=`
 .faces{position:relative;max-height:clamp(170px,37dvh,345px);overflow-y:auto;padding:3px 4px 8px;align-content:start}
 .faces button{min-width:0;padding:1px;display:grid;place-items:center;aspect-ratio:1}.faces .pal{width:100%;height:auto}.faces .on{background:#ffdf56;box-shadow:0 3px #241d43}
 .palEyes,.palMove,.palEar{transform-origin:50px 52px}
+.mewPop,.loafFrame:not(:first-child){opacity:0}
+@keyframes pawLift{0%,55%,85%,100%{transform:none}65%,75%{transform:translateY(-2px)}}
+@keyframes tearDrop{0%,25%{opacity:0;transform:none}30%,55%{opacity:1}78%,100%{opacity:0;transform:translateY(6px)}}
+@keyframes nudgeLens{0%,55%,100%{transform:none}62%,75%{transform:translateY(-2px)}}
+@keyframes nudgePaw{0%,44%,92%,100%{transform:translate(1px,4px)}54%{transform:none}62%,75%{transform:translateY(-2px)}}
+@keyframes slyLook{0%,55%,85%,100%{transform:none}65%,75%{transform:translateY(-2px)}}
+@keyframes catChatter{0%,32%,47%,60%,100%{opacity:0}22%,39%,54%{opacity:1}}
+@keyframes catQuiet{0%,32%,47%,60%,100%{opacity:1}22%,39%,54%{opacity:0}}
+@keyframes loafTurn{0%{opacity:1}3%,100%{opacity:0}}
+@keyframes loafPause{0%,100%{opacity:1}3%{opacity:0}24%{opacity:1}}
+@keyframes catThink{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:no-preference){
+ .shadyLens{animation:nudgeLens 3.6s steps(2) infinite}
+ .shadyPaw{animation:nudgePaw 3.6s steps(4) infinite}
+ .catTear{animation:tearDrop 2.8s steps(5) infinite}
+ .tearPaw{animation:pawLift 3s steps(2) infinite}
+ .wryArch{animation:slyLook 3.8s steps(2) infinite}
+ .mewRest{animation:catQuiet 2.6s step-end infinite}
+ .mewPop{animation:catChatter 2.6s step-end infinite}
+ .loafFrame:first-child{animation:loafPause 5s step-end infinite}
+ .loafFrame:not(:first-child){animation:loafTurn 5s step-end calc(var(--step)*.15s) infinite}
+ .catBuffer{transform-origin:21px 15px;animation:catThink 1s steps(8) infinite}
  .googly{animation:googly var(--tempo) var(--lag) infinite}
  .palEyes{animation:palBlink var(--tempo) var(--lag) infinite}
  .palMove{animation:palDance var(--tempo) var(--lag) ease-in-out infinite}

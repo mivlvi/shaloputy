@@ -477,7 +477,7 @@ def play():
    if table.phase!='lobby':return dict(error='Игра уже идёт. Дождитесь лобби.')
    if len(seats)>=16:return dict(error='Все места заняты')
    if not re.fullmatch('[a-f0-9]{32}',key) or not name or any(p['name'].lower()==name.lower() for p in seats.values()):return dict(error='Выберите другое имя')
-   seats[key]=dict(name=name,face=int(data.get('face',0))%52,seen=clock())
+   seats[key]=dict(name=name,face=int(data.get('face',0))%58,seen=clock())
    festival.identify(key,name,seats[key]['face'],str(data.get('previousName') or '')[:18].strip())
   if action=='leave' and table.phase=='lobby':seats.pop(key,None)
   if host and action=='shareNetwork' and table.phase=='lobby' and data.get('url') in urls:
