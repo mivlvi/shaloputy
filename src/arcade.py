@@ -1,6 +1,5 @@
 from random import sample,uniform
 
-from time import monotonic
 
 attractions={
  'highnoon':('🤠','Дикий Запад',2,'#ffc177','Первым нажмите на спуск после зелёного сигнала. При фальстарте вы пропускаете эту перестрелку. До трёх побед.'),
@@ -19,7 +18,7 @@ class Arcade:
   pick=data.get('vote')
   if role=='trigger':
    if pick!=0:return
-   elapsed=monotonic()-s.signal
+   elapsed=s.now()-s.signal
    if elapsed<0 and s.size>2:
     s.done.add(key)
     if len(s.done)<s.size-1:return
@@ -41,14 +40,14 @@ class Arcade:
  def _cut(s,title,note='',delay=2.6,**board):
   yield from s.scene('reveal',title,note,seconds=delay,pause=True,names=list(map(s.nick,s.order)),**board)
  def _timed(s,act,title,note,**board):
-  return (yield from s.scene(act,title,note,seconds=max(.01,s.alarm-monotonic()),timed=True,names=list(map(s.nick,s.order)),**board))
+  return (yield from s.scene(act,title,note,seconds=max(.01,s.alarm-s.now()),timed=True,names=list(map(s.nick,s.order)),**board))
  def _join(s,role):
   yield from s._act('Готовы?',attractions[s.kind][4],['Я в игре'],private={k:dict(clue=role[i%len(role)]) for i,k in enumerate(s.order)})
  def highnoon(s):
   yield from s._join(['Стрелок '+str(i+1) for i in range(s.size)])
   tally=[0]*s.size
   for _ in range(max(9,3*s.size)):
-   s.signal=monotonic()+uniform(2.4,6.3)
+   s.signal=s.now()+uniform(2.4,6.3)
    s.alarm=s.signal+5
    pulled=yield from s._timed('trigger','Рука на спуске','Дождитесь зелёного сигнала!',bars=tally,cap=3)
    if not pulled:
@@ -62,7 +61,7 @@ class Arcade:
   yield from s._podium(_winner(tally),'Счёт · '+' : '.join(map(str,tally)),bars=tally,cap=3)
  def live_arcade(s):
   role=s.stagecard['action']
-  if role=='trigger':return dict(green=monotonic()>=s.signal)
+  if role=='trigger':return dict(green=s.now()>=s.signal)
   return {}
  def portraits(s):
   cast=sample(['Лев','Мира','Эмма','Даня','Даша','Лина','Стас','Соня','Ева','Макс','Тим','Лука','Кира','Зоя','Рома','Ян'],16)

@@ -67,10 +67,19 @@ minimum["party"]=1
 clock=time.monotonic
 class Table(Arena,FestivalGames):
  def __init__(s):
+  s.held=None;s.intermission=0
   s.phase='lobby';s.queue=[];s.track=[];s.autotime=0;s.config=room
   s.stamp=secrets.token_hex(6)
   s.drafts={};s.done=set();s.points={k:0 for k in seats}
   s.books=[];s.hands={};s.ballots={};s.turn=0;s.limit=0;s.feed=[];s.deadline=0
+ def now(s):
+  return (clock() if s.held is None else s.held)-s.intermission
+ def hold(s,freeze):
+  if s.phase in ('lobby','end'):return
+  if freeze and s.held is None:s.held=clock()
+  elif not freeze and s.held is not None:
+   s.intermission+=clock()-s.held
+   s.held=None
  def begin(s):
   festival.start(seats)
   s.totals=Counter()
@@ -119,8 +128,8 @@ class Table(Arena,FestivalGames):
   s.phase=phase;s.stamp=secrets.token_hex(6)
   fixed=phase=='exact' or phase=='event' and (s.stagecard.get('timed') or s.stagecard['action'] in ('flash','brace','slither','reveal'))
   s.unlimited=bool(seconds and s.config.get('untimed') and not fixed)
-  s.deadline=clock()+seconds if seconds and not s.unlimited else 0
-  s.autotime=clock()+ (16 if phase in ('unmask','interval') else 10) if not seconds and phase not in ('end','brief') else 0
+  s.deadline=s.now()+seconds if seconds and not s.unlimited else 0
+  s.autotime=s.now()+ (16 if phase in ('unmask','interval') else 10) if not seconds and phase not in ('end','brief') else 0
   s.done=set();s.drafts={};s.ballots={};s.feed=[]
  def step(s):
   if s.turn>=s.limit:
@@ -159,7 +168,7 @@ class Table(Arena,FestivalGames):
    else:s.open('meaning')
    return
   s.open('show')
-  s.reveal=1;s.next_at=clock()+3
+  s.reveal=1;s.next_at=s.now()+3
  def entry(s,key):
   draft=s.drafts.get(key,{})
   return dict(who=seats[key]['name'],pic=draft.get('pic',''),line=draft.get('line',''),stars=0)
@@ -183,8 +192,8 @@ class Table(Arena,FestivalGames):
   if s.phase=='interval':s.start_leg();return
   if s.kind in shows:
    if s.kind=='jukebox' and s.stagecard['action']=='wait':s.missed=True
-   if s.stagecard.get('awaitAll') or s.stagecard.get('timed') and clock()<s.deadline:return
-   if s.stagecard['action']=='duel' and clock()<s.deadline:return
+   if s.stagecard.get('awaitAll') or s.stagecard.get('timed') and s.now()<s.deadline:return
+   if s.stagecard['action']=='duel' and s.now()<s.deadline:return
    s.cue();return
   if s.kind in minds:s.resolve();return
   if s.phase in ('meaning','exact'):
@@ -193,7 +202,7 @@ class Table(Arena,FestivalGames):
   if s.phase in ('show','prize'):
    personal=set(s.ballots)
    if s.phase=='prize':
-    if not s.ready() and clock()<s.deadline:return
+    if not s.ready() and s.now()<s.deadline:return
     group=s.books[s.turn]
     winner=trophy(group,s.ballots,seats)
     for k in personal:festival.tally[k]['votes']+=1
@@ -207,7 +216,7 @@ class Table(Arena,FestivalGames):
      festival.tally[owner]['fans']=max(festival.tally[owner]['fans'],leaf['stars'])
     s.ballots={}
    elif s.reveal<len(s.books[s.turn]):
-    s.reveal+=1;s.next_at=clock()+3;return
+    s.reveal+=1;s.next_at=s.now()+3;return
    for voter,vote in s.ballots.items():
     if voter in personal:festival.tally[voter]['votes']+=1
     leaf=s.books[s.turn][vote]
@@ -254,12 +263,13 @@ class Table(Arena,FestivalGames):
   line=s.entry(key)['line']
   return line if line and (room['custom'] or line in s.hands[key]) else s.hands[key][0]
  def tick(s):
+  if s.held is not None:return
   if s.phase=='event' and s.stagecard['action']=='slither' and s.ring.roll():s.cue();return
-  if s.autotime and room['automatic'] and clock()>=s.autotime:
+  if s.autotime and room['automatic'] and s.now()>=s.autotime:
    if s.phase!='show' or s.reveal==len(s.books[s.turn]):s.advance();return
   if s.phase=='prize' and s.unlimited and s.ready():s.advance()
-  elif s.deadline and clock()>=s.deadline:s.advance()
-  if s.phase=='show' and clock()>=s.next_at and s.reveal<len(s.books[s.turn]):s.advance()
+  elif s.deadline and s.now()>=s.deadline:s.advance()
+  if s.phase=='show' and s.now()>=s.next_at and s.reveal<len(s.books[s.turn]):s.advance()
  def play(s,key,data):
   line=' '.join(str(data.get('line','')).split())[:110]
   pic=data.get('pic','')
@@ -286,7 +296,7 @@ class Table(Arena,FestivalGames):
   if s.phase=='live' and key!=s.artist:
    if not line:return
    if scene(line,s.goal):
-    bonus=100 if s.unlimited else 20+round(80*max(0,s.deadline-clock())/room['art'])
+    bonus=100 if s.unlimited else 20+round(80*max(0,s.deadline-s.now())/room['art'])
     festival.tally[key]['hits']+=1
     festival.tally[s.artist]['muse']+=1
     s.points[key]+=bonus;s.points[s.artist]+=30;s.done.add(key)
@@ -298,12 +308,12 @@ class Table(Arena,FestivalGames):
   s.drafts[key]=dict(line=line,pic=pic)
   if data.get('finish') and s.phase!='live':
    if s.deadline and (pic or line and s.phase=='story'):
-    festival.tally[key]['early']=max(festival.tally[key]['early'],int(s.deadline-clock()))
+    festival.tally[key]['early']=max(festival.tally[key]['early'],int(s.deadline-s.now()))
    s.done.add(key)
    if s.phase=='pick' or len(s.done)==s.size:s.advance()
  def view(s,key,host):
-  result=dict(phase=s.phase,stamp=s.stamp,room=s.config,host=host,me=seats.get(key,{}).get('name'),turn=s.turn+1,limit=s.limit,
-   left=max(0,int(s.deadline-clock()+.99)),players=[dict(name=p['name'],face=p['face'],points=s.points.get(k,0),ready=k in s.done or k in s.ballots,offline=clock()-p['seen']>10) for k,p in seats.items()])
+  result=dict(paused=s.held is not None,phase=s.phase,stamp=s.stamp,room=s.config,host=host,me=seats.get(key,{}).get('name'),turn=s.turn+1,limit=s.limit,
+   left=max(0,int(s.deadline-s.now()+.99)),players=[dict(name=p['name'],face=p['face'],points=s.points.get(k,0),ready=k in s.done or k in s.ballots,offline=clock()-p['seen']>10) for k,p in seats.items()])
   if host or key in seats:
    pending=waiting(s)
    top=max(s.points.values(),default=0)
@@ -317,7 +327,7 @@ class Table(Arena,FestivalGames):
   if host or result['remote']:
    result['pings']=[round(p['rtt']) if 'rtt' in p and not view['offline'] else None for p,view in zip(seats.values(),result['players'])]
   if s.queue:result.update(track=s.track,playlist=s.queue)
-  if room['automatic'] and s.autotime:result['autoLeft']=max(0,int(s.autotime-clock()+.99))
+  if room['automatic'] and s.autotime:result['autoLeft']=max(0,int(s.autotime-s.now()+.99))
   if host:
    if s.phase=='lobby':result.update(packs=festival.packs,history=festival.past,editable=[*material,'quiz'])
    result['urls']=urls
@@ -564,12 +574,14 @@ def play():
      if len(seats)<minimum[room['mode']]:return dict(error='Недостаточно игроков')
      if room['mode']=='party' and (len(room['playlist'])<2 or any(minimum[m]>len(seats) for m in room['playlist'])):return dict(error='Выберите минимум две игры и проверьте число участников')
      table=Table();table.begin()
-  if data.get('stamp')==table.stamp:
+  current=data.get('stamp')==table.stamp
+  if current and control and action in ('pause','resume'):table.hold(action=='pause')
+  if current and table.held is None:
    if host and action=='listen' and table.phase=='event' and table.kind=='jukebox' and table.stagecard['action']=='wait':table.cue()
    if control and action=='auto':
     room['automatic']=not room['automatic']
     table.config['automatic']=room['automatic']
-    table.autotime=clock()+10 if table.autotime else 0
+    table.autotime=table.now()+10 if table.autotime else 0
    if control and action=='next':table.advance()
    if key in seats and action=='submit':
     issue=table.play(key,data)

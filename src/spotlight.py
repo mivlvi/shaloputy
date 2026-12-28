@@ -1,4 +1,3 @@
-from time import monotonic
 from songwords import song_parts,fits
 from random import choice,sample,shuffle
 from collections import Counter
@@ -268,7 +267,7 @@ class Spotlight:
     marks[part]=100//len(s.keynotes)
     s.pay(key,marks[part])
   if len(marks)==len(s.keynotes):
-   premium=max(0,min(50,round(50*(s.deadline-monotonic())/s.prefs['write'])))
+   premium=max(0,min(50,round(50*(s.deadline-s.now())/s.prefs['write'])))
    s.pay(key,premium)
    marks['speed']=premium
    s.done.add(key)

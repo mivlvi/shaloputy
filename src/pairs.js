@@ -34,7 +34,7 @@ function ocean(chart,move,last){
  const signs={water:'',foam:'·',miss:'●',ship:'',hit:'✹',wreck:'×'}
  const rows=chart.map((kind,cell)=>{
   const label=letters[cell%10]+(1+Math.floor(cell/10))
-  const live=move&&kind==='water'
+  const live=move==='layKeel'||move&&kind==='water'
   return (cell%10?'':'<b>'+label.slice(1)+'</b>')+`<button aria-label="${label}" class="${kind} ${last===cell?'splash':''}" ${live?`onclick="${move}(${cell})"`:move?'aria-disabled="true" tabindex="-1"':'disabled'}>${signs[kind]}</button>`
  }).join('')
  return `<div class="ocean"><b></b>${[...letters].map(c=>'<b>'+c+'</b>').join('')}${rows}${flotilla(chart)}</div>`
@@ -49,31 +49,68 @@ function chooseSea(){
  seaTarget=chosenTarget()
  document.querySelectorAll('[data-water]').forEach(board=>board.hidden=+board.dataset.water!==chosenTarget())
 }
+let berth=-1,dockHistory=[],dockStamp
+function fitHull(cell,down,slot=berth){
+ const length=shipSizes[slot<0?slipway.length:slot]
+ if(!length||cell<0||cell+(length-1)*(down?10:1)>99||!down&&cell%10+length>10)return
+ const hull=Array.from({length},(_,i)=>cell+i*(down?10:1))
+ const others=slipway.filter((_,i)=>i!==slot).flat()
+ if(hull.every(n=>others.every(p=>Math.abs(p%10-n%10)>1||Math.abs(Math.floor(p/10)-Math.floor(n/10))>1)))return hull
+}
+function refit(plan){
+ dockHistory.push(slipway)
+ if(dockHistory.length>50)dockHistory.shift()
+ slipway=plan
+ berth=-1
+ drawDock()
+}
 function layKeel(cell){
- const length=shipSizes[slipway.length]
- if(!length)return note('Флот готов. Можно подтвердить расстановку.')
- const hull=Array.from({length},(_,i)=>cell+i*(vertical?10:1))
- if(hull.at(-1)>99||!vertical&&cell%10+length>10)return note('Корабль выходит за край поля')
- if(hull.some(n=>slipway.flat().some(p=>Math.abs(p%10-n%10)<2&&Math.abs(Math.floor(p/10)-Math.floor(n/10))<2)))return note('Оставьте промежуток между кораблями')
- slipway.push(hull);drawDock()
+ const found=slipway.findIndex(h=>h.includes(cell))
+ if(found>=0){
+  berth=found===berth?-1:found
+  if(berth>=0)vertical=slipway[berth][1]-slipway[berth][0]===10
+  return drawDock()
+ }
+ if(berth<0&&slipway.length===10)return note('Сначала выберите корабль')
+ const hull=fitHull(cell,vertical)
+ if(!hull)return note('Нужны свободные клетки и зазор вокруг корабля')
+ refit(berth<0?[...slipway,hull]:slipway.map((h,i)=>i===berth?hull:h))
+}
+function turnHull(){
+ vertical=!vertical
+ const held=slipway[berth]
+ if(held){
+  const anchors=held.flatMap(p=>held.map((_,i)=>p-i*(vertical?10:1)).filter(n=>vertical||Math.floor(n/10)===Math.floor(p/10)))
+  const hull=anchors.map(n=>fitHull(n,vertical)).find(Boolean)
+  if(hull){
+   dockHistory.push(slipway)
+   slipway=slipway.map((h,i)=>i===berth?hull:h)
+  }else note('Здесь тесно. Выберите подсвеченную клетку для поворота.')
+ }
+ drawDock()
 }
 function drawDock(){
- const fleet=slipway.flat(),next=shipSizes[slipway.length]
- $('dock').innerHTML=`<div class="spread"><b>${next?'Следующий · '+next+' пал.':'Все на борту!'}</b><button onclick="vertical=!vertical;drawDock()">${vertical?'↓ Вниз':'→ Вправо'}</button></div>
+ const fleet=slipway.flat(),next=shipSizes[slipway.length],held=slipway[berth]
+ $('dock').innerHTML=`<div class="spread"><b>${held?'Выбран · '+held.length+' пал.':next?'Следующий · '+next+' пал.':'Все на борту!'}</b><button onclick="turnHull()" ${held?.length===1?'disabled':''}>${vertical?'↓':'→'} Повернуть</button></div>
+ <small>${held?'Зелёная клетка — новое начало. Повторное нажатие на корабль отменит выбор.':'Нажмите на корабль, чтобы передвинуть или повернуть его.'}</small>
  ${ocean(Array.from({length:100},(_,i)=>fleet.includes(i)?'ship':'water'),'layKeel')}
- <div class="row"><button onclick="slipway=[];drawDock()">Вручную</button><button onclick="slipway.pop();drawDock()">↶ Назад</button><button onclick="shuffleFleet()">🎲 Расставить</button></div>
+ <div class="row"><button onclick="refit([])">Вручную</button><button ${dockHistory.length?'':'disabled'} onclick="slipway=dockHistory.pop();berth=-1;drawDock()">↶ Назад</button><button onclick="shuffleFleet()">🎲 Расставить</button></div>
  <button class="primary wide" ${next?'disabled':''} onclick="send('submit',{boats:slipway.slice()})">Готово · ${slipway.length}/10</button>`
+ if(held)$('dock').querySelectorAll('.ocean button').forEach((tile,n)=>{
+  if(held.includes(n))tile.classList.add('moored')
+  else if(!fleet.includes(n)&&fitHull(n,vertical))tile.classList.add('berth')
+ })
 }
 function shuffleFleet(){
- slipway=[]
+ const shuffled=[]
  for(const length of shipSizes){
   vertical=Math.random()<.5
   const allowed=Array.from({length:100},(_,n)=>n).filter(n=>vertical?n+(length-1)*10<100:n%10+length<=10)
-  const docks=allowed.map(n=>Array.from({length},(_,i)=>n+i*(vertical?10:1))).filter(h=>h.every(n=>slipway.flat().every(p=>Math.abs(p%10-n%10)>1||Math.abs(Math.floor(p/10)-Math.floor(n/10))>1)))
-  if(!docks.length){slipway=state.panel.plan.slice();break}
-  slipway.push(docks[Math.floor(Math.random()*docks.length)])
+  const docks=allowed.map(n=>Array.from({length},(_,i)=>n+i*(vertical?10:1))).filter(h=>h.every(n=>shuffled.flat().every(p=>Math.abs(p%10-n%10)>1||Math.abs(Math.floor(p/10)-Math.floor(n/10))>1)))
+  if(!docks.length)return refit(state.panel.plan.slice())
+  shuffled.push(docks[Math.floor(Math.random()*docks.length)])
  }
- drawDock()
+ refit(shuffled)
 }
 function seaBattle(x,active,seat){
  if(!x.maps)return active?'<section class="stack dock" id="dock"></section>':'<div class="lighthouse">⚓</div>'
@@ -115,7 +152,16 @@ function pairTable(s,pane){
   if(x.targets.includes(seaTarget))$('chosenFoe').value=seaTarget
   chooseSea()
  }
- if($('dock')){seaTarget=null;slipway=x.plan.slice();drawDock()}
+ if($('dock')){
+  if(dockStamp!==s.stamp){
+   dockStamp=s.stamp
+   seaTarget=null
+   berth=-1
+   dockHistory=[]
+   slipway=x.plan.slice()
+  }
+  drawDock()
+ }
  if(x.gains)celebrateTable()
 }
 function celebrateTable(){
@@ -144,7 +190,7 @@ tablePaint.textContent=`
 @keyframes mascotWave{0%,75%,100%{transform:rotate(-8deg)}80%,90%{transform:rotate(8deg)}85%,95%{transform:rotate(-12deg)}}
 .headFilter{margin:10px 0;padding:8px 12px;border-radius:16px;background:linear-gradient(115deg,#c8f6ff,#e2dbff,#ffdfed)}.headFilter select{padding:7px;max-width:100%;width:auto}
 .mode:hover .icon{transform:rotate(-12deg) scale(1.2)}.mode .icon{transition:transform .2s}.mode.on .icon{animation:popIn .35s ease-out}
-.steadySea #root,.steadySea #root *,.steadySea #status *{animation:none!important;transition:none!important}
+.steadySea #root,.steadySea #root *:not(.pal,.pal *),.steadySea #status *:not(.pal,.pal *){animation:none!important;transition:none!important}
 .steadySea .seaReport{min-height:3em;line-height:1.4}.navalRound h2{width:100%;margin:0;line-height:1.2;min-height:1.2em}
 .steadySea .seaTarget{height:52px;display:grid;align-items:center}.steadySea .seaPair section>.spread{min-height:2.6em}
 .steadySea .ocean button:active{transform:none;box-shadow:none}.steadySea .splash:after{animation:none!important;transform:none;opacity:.72}
@@ -152,6 +198,10 @@ tablePaint.textContent=`
 .tabletop{width:min(100%,960px);margin:auto;text-align:center;overflow-wrap:anywhere;background:linear-gradient(165deg,var(--wash),white 65%);padding:clamp(8px,2vw,20px)}
 .tabletop .row{justify-content:center}.tabletop h2{margin:auto}.tabletop button:disabled{opacity:1;cursor:default}.tabletop input{max-width:200px;text-align:center;letter-spacing:5px;font-weight:bold}
 .dock,.ocean{width:min(100%,460px);margin:auto}.dock button{font-size:14px;padding:8px}
+.dock .ocean .moored{background:#ffdf56;box-shadow:inset 0 0 0 2px #fff}
+.dock .ocean .berth{background:#75efaf;color:#104938}
+.berth:after{content:'+'}
+.dock button:disabled{opacity:.55}
 .fleetArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 2px 1px #082a5060)}
 .fleetArt .sunken{filter:grayscale(.8);opacity:.85}
 .ocean button.ship,.ocean button.wreck{background:#75d6f1;box-shadow:none;color:transparent}

@@ -187,8 +187,22 @@ function pickMask(index){
  document.querySelectorAll('.faces button').forEach((el,i)=>{el.classList.toggle('on',i===face);el.setAttribute('aria-pressed',String(i===face))})
  revealMask()
 }
+function animateFaces(enabled){
+ document.documentElement.classList.toggle('lively',enabled)
+}
+animateFaces(localStorage.faceMotion==null?!matchMedia('(prefers-reduced-motion: reduce)').matches:localStorage.faceMotion==='yes')
+function motionButton(){
+ const on=document.documentElement.classList.contains('lively')
+ return `<button type="button" class="ghost" aria-pressed="${on}" onclick="toggleFaces(this)">Анимация аватарок · ${on?'вкл':'выкл'}</button>`
+}
+function toggleFaces(button){
+ const on=!document.documentElement.classList.contains('lively')
+ localStorage.faceMotion=on?'yes':'no'
+ animateFaces(on)
+ button.outerHTML=motionButton()
+}
 function dressingRoom(){
- return `<div class="dressing"><div id="palView">${faces[face]}</div><button type="button" class="ghost" onclick="pickMask((face+1+Math.floor(Math.random()*(faces.length-1)))%faces.length)">🎲 Случайная аватарка</button></div><div class="faces" role="group" aria-label="Выберите аватарку">${faces.map((art,i)=>`<button type="button" aria-pressed="${i===face}" class="${i===face?'on':''}" onclick="pickMask(${i})">${art}</button>`).join('')}</div>`
+ return `<div class="dressing"><div id="palView">${faces[face]}</div><button type="button" class="ghost" onclick="pickMask((face+1+Math.floor(Math.random()*(faces.length-1)))%faces.length)">🎲 Случайная аватарка</button></div><div class="faces" role="group" aria-label="Выберите аватарку">${faces.map((art,i)=>`<button type="button" aria-pressed="${i===face}" class="${i===face?'on':''}" onclick="pickMask(${i})">${art}</button>`).join('')}</div>${motionButton()}`
 }
 const closet=document.createElement('style')
 closet.textContent=`
@@ -211,26 +225,23 @@ closet.textContent=`
 @keyframes loafTurn{0%{opacity:1}3.125%,100%{opacity:0}}
 @keyframes loafPause{0%,100%{opacity:1}3.125%{opacity:0}25%{opacity:1}}
 @keyframes catThink{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:no-preference){
- .shadyLens{animation:nudgeLens 3.6s steps(2) infinite}
- .shadyPaw{animation:nudgePaw 3.6s steps(4) infinite}
- .catTear{animation:tearDrop 2.8s steps(5) infinite}
- .tearPaw{animation:pawLift 3s steps(2) infinite}
- .wryArch{animation:slyLook 3.8s steps(2) infinite}
- .mewRest{animation:catQuiet 2.6s step-end infinite}
- .mewPop{animation:catChatter 2.6s step-end infinite}
- .loafFrame:first-child{animation:loafPause 4s step-end infinite}
- .loafFrame:not(:first-child){animation:loafTurn 4s step-end calc(var(--step)*.125s) infinite}
- .catBuffer{transform-origin:21px 15px;animation:catThink 1s steps(8) infinite}
- .googly{animation:googly var(--tempo) var(--lag) infinite}
- .palEyes{animation:palBlink var(--tempo) var(--lag) infinite}
- .palMove{animation:palDance var(--tempo) var(--lag) ease-in-out infinite}
- .palEar{animation:palEars var(--tempo) var(--lag) ease-in-out infinite}
- .faces button:not(.on):not(:hover) .palMove,.faces button:not(.on):not(:hover) .palEar{animation:none}
- #palView .pal{animation:palPop .4s both}
-}
+html.lively .shadyLens{animation:nudgeLens 3.6s steps(2) infinite!important}
+html.lively .shadyPaw{animation:nudgePaw 3.6s steps(4) infinite!important}
+html.lively .catTear{animation:tearDrop 2.8s steps(5) infinite!important}
+html.lively .tearPaw{animation:pawLift 3s steps(2) infinite!important}
+html.lively .wryArch{animation:slyLook 3.8s steps(2) infinite!important}
+html.lively .mewRest{animation:catQuiet 2.6s step-end infinite!important}
+html.lively .mewPop{animation:catChatter 2.6s step-end infinite!important}
+html.lively .loafFrame:first-child{animation:loafPause 4s step-end infinite!important}
+html.lively .loafFrame:not(:first-child){animation:loafTurn 4s step-end calc(var(--step)*.125s) infinite!important}
+html.lively .catBuffer{transform-origin:21px 15px;animation:catThink 1s steps(8) infinite!important}
+html.lively .googly{animation:googly var(--tempo) var(--lag) infinite!important}
+html.lively .palEyes{animation:palBlink var(--tempo) var(--lag) infinite!important}
+html.lively .palMove{animation:palDance var(--tempo) var(--lag) ease-in-out infinite!important}
+html.lively .palEar{animation:palEars var(--tempo) var(--lag) ease-in-out infinite!important}
+html.lively #palView .pal{animation:palPop .4s both!important}
 @keyframes googly{0%,40%,100%{transform:translateX(-3px)}46%,80%{transform:translateX(3px)}}
-@keyframes palDance{0%,100%{transform:translateY(1px) rotate(-3deg)}50%{transform:translateY(-2px) rotate(4deg)}}
+@keyframes palDance{0%,100%{transform:translateY(2px) rotate(-5deg)}50%{transform:translateY(-4px) rotate(5deg)}}
 @keyframes palBlink{0%,73%,79%,100%{transform:scaleY(1)}76%{transform:scaleY(.06)}}
 @keyframes palEars{0%,22%,34%,100%{transform:none}26%{transform:scale(1.09,.92)}30%{transform:scale(.97,1.05)}}
 @keyframes palPop{0%{transform:scale(.45) rotate(-13deg)}70%{transform:scale(1.12)}}

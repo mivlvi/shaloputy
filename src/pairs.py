@@ -105,12 +105,14 @@ class HeadToHead(Arcade):
   fire=[set() for _ in boats]
   afloat=[True]*s.size
   side=0
+  salvo=0
   report='Попали — стреляйте ещё раз.'
   def maps(reveal=False):return [_radar(boat,fire[i],reveal) for i,boat in enumerate(boats)]
   last=None
   while True:
    targets=s._opponents(afloat,side)
    captain=s.order[side]
+   aimed=s.now()
    shot=yield from s._match('fire','Стреляет '+s.nick(captain),report,who=[captain],maps=maps(),last=last,targets=targets,
                             private={k:dict(own=_radar(boats[i],fire[i],True)) for i,k in enumerate(s.order)})
    enemy,cell=shot[captain]
@@ -119,11 +121,29 @@ class HeadToHead(Arcade):
    hit=cell in fleet[enemy]
    sunk=any(cell in boat and fire[enemy].issuperset(boat) for boat in boats[enemy])
    report=f"{s.nick(captain)} → {s.nick(s.order[enemy])} · {'АБВГДЕЖЗИК'[cell%10]}{cell//10+1} · "+('Потоплен!' if sunk else 'Попадание!' if hit else 'Мимо')
+   salvo=salvo+1 if hit else 0
+   if hit:
+    log=s.stats[captain]
+    rewards=['попадание']
+    if s.now()-aimed<=4:
+     rewards.append('скорость')
+     log['broadside']+=1
+    if salvo>1:
+     rewards.append(f'серия ×{salvo}')
+     log['salvo']=max(log['salvo'],salvo)
+    if sunk:
+     log['wrecks']+=1
+     rewards.append('потопление')
+    s.pay(captain,len(rewards),'on_target')
+    report+=f" +{len(rewards)} · "+' + '.join(rewards)
    if fleet[enemy]<=fire[enemy]:
+    s.stats[captain]['armadas']+=1
     afloat[enemy]=False
     if sum(afloat)==1:break
    if not hit:side=s._opponents(afloat,side)[0]
-  yield from s._podium(side,report,maps=maps(True),last=last)
+  prize=100*(s.size-1)
+  s.pay(s.order[side],prize)
+  yield from s.recap(f'Победа · {s.nick(s.order[side])} +{prize}',report,names=list(map(s.nick,s.order)),maps=maps(True),last=last)
  def gravity(s):
   grid=[0]*42
   slot=None

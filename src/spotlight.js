@@ -55,7 +55,9 @@ async function spinRecord(){
   await speaker.play()
   if(trackPlayer!==speaker||state.panel?.clip!==clip)return speaker.pause()
   if(action==='wait')send('listen')
-  setTimeout(()=>speaker.pause(),14000)
+  const cutoff=speaker.currentTime+14
+  speaker.ontimeupdate=()=>{if(speaker.currentTime>=cutoff)speaker.pause()}
+  if(state.paused){speaker.held=true;speaker.pause()}
  }catch(err){
   if(trackPlayer===speaker)note('Звук недоступен. Повторите или пропустите запись на ПК.')
  }

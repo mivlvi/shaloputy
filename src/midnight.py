@@ -17,8 +17,9 @@ bearing=((0,-1),(1,0),(0,1),(-1,0))
 
 class Ring:
  width,height=38,26
- def __init__(s,seats):
-  s.launch=monotonic()+3.5
+ def __init__(s,seats,now=monotonic):
+  s.now=now
+  s.launch=s.now()+3.5
   s.next=s.launch
   s.ticks=s.rim=0
   s.pellets=set()
@@ -116,14 +117,14 @@ class Ring:
   s.pellets.difference_update(*s.trails)
   s.scatter()
  def roll(s):
-  now=monotonic()
+  now=s.now()
   while s.next<=now and s.ticks<500:
    s.step()
    s.next+=.21-.006*s.rim
    if sum(map(bool,s.trails))<=1:return True
   return s.ticks>=500
  def frame(s):
-  return dict(t=s.ticks,rim=s.rim,food=sorted(s.pellets),snakes=s.trails,dirs=s.headings,score=s.totals,fx=s.clips,start=max(0,s.launch-monotonic()),period=210-6*s.rim)
+  return dict(t=s.ticks,rim=s.rim,food=sorted(s.pellets),snakes=s.trails,dirs=s.headings,score=s.totals,fx=s.clips,start=max(0,s.launch-s.now()),period=210-6*s.rim)
 
 class Midnight(Masquerade):
  def midnight_move(s,k,data,line):
@@ -147,7 +148,7 @@ class Midnight(Masquerade):
   return (yield from s._match(action,title,detail,private=private,**props))
  def coil(s):
   yield from s.scene('joinring','Каждый сам за себя','Повороты кнопками или свайпом. Золотые искры удлиняют змейку. Края соединены порталами, арена постепенно сужается.',private={k:dict(bound=1) for k in s.order},seconds=25,names=list(map(s.nick,s.order)))
-  s.ring=Ring(s.order)
+  s.ring=Ring(s.order,s.now)
   yield from s.scene('slither','Змейка Royale',seconds=110,timed=True,names=list(map(s.nick,s.order)))
   survivors=[i for i,b in enumerate(s.ring.trails) if b]
   premium=max(100,max(s.ring.totals)+1-max(s.ring.totals[j] for j in survivors)) if survivors else 0

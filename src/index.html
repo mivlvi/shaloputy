@@ -75,6 +75,16 @@
 #inviteCard a{color:#46329e;font-weight:bold;padding:6px}
 #portalButton{background:#ffdf56;display:flex;align-items:center;gap:7px;padding:8px 11px;font-size:14px;min-height:42px}
 </style>
+<style>
+#breakRoom{width:min(90vw,360px);padding:26px;text-align:center;border:3px solid #241d43;border-radius:26px;color:#241d43;background:#fff9ed;box-shadow:0 6px #241d43}
+#breakRoom::backdrop{background:#171132ae;backdrop-filter:blur(6px)}
+#unhold[hidden]{display:none}
+#breakRoom h2{margin-bottom:10px}
+</style>
+<dialog id="breakRoom" aria-labelledby="breakTitle" oncancel="event.preventDefault()">
+<h2 id="breakTitle">⏸ Пауза</h2><p id="breakNote"></p>
+<button class="primary wide" id="unhold" onclick="send('resume')">▶ Продолжить</button>
+</dialog>
 <dialog id="inviteCard" aria-labelledby="inviteTitle"><div class="stack">
 <div class="spread"><h2 id="inviteTitle">Пригласить в игру</h2><button aria-label="Закрыть" onclick="$('inviteCard').close()">✕</button></div>
 <span>Откройте ссылку или отсканируйте код в общей сети Wi-Fi или VPN.</span>
@@ -217,7 +227,7 @@ function send(action='',extra={}){
  }).catch(e=>{console.error(e);note('Проверяем соединение…')})
  return queue
 }
-async function pulse(){if(!work){work=true;await (stale&&!state.done?submitTask(false):send());work=false}setTimeout(pulse,state.serpent?95:state.rush?75:state.duel||state.panel?.names?300:state.phase==='live'?480:1050)}
+async function pulse(){if(!work){work=true;await (stale&&!state.done&&!state.paused?submitTask(false):send());work=false}setTimeout(pulse,state.serpent?95:state.rush?75:state.duel||state.panel?.names?300:state.phase==='live'?480:1050)}
 function roster(){
  return state.players.map((p,i)=>'<div class="pill '+(p.crown?'crowned ':'')+(p.offline?'muted':'')+'">'+(p.crown?'<span title="Лидер">👑</span>':'')+'<i>'+faces[p.face]+'</i>'+esc(p.name)+(state.pings?`<small class="playerPing" data-seat="${i}" title="Пинг до игрового сервера"></small>`:'')+(p.name===state.director?' 🎛️':'')+(p.offline?' 💤':p.ready?' ✓':'')+(state.phase==='lobby'?(state.host?'<button title="Убрать" onclick="send(\'kick\',{name:state.players['+state.players.indexOf(p)+'].name})">×</button>':''):' · '+p.points)+'</div>').join('')||'<p>Ждём первых игроков…</p>'
 }
@@ -315,12 +325,44 @@ function lobby(){
  document.querySelector('.mode.on:not([hidden])')?.scrollIntoView({block:'nearest'})
 }
 function address(){$('qr').src='/qr/'+slot;$('link').value=state.urls[slot]}
+function syncBreak(s){
+ const room=$('breakRoom'),manager=s.host||s.remote
+ if(s.paused&&!room.open){
+  $('breakNote').textContent=manager?'Игра остановлена у всех.':'Ждём, когда ведущий или админ продолжит игру.'
+  $('unhold').hidden=!manager
+  room.showModal()
+  if(s.host&&typeof stopMic==='function')stopMic()
+  if(paint){
+   paint.release?.()
+   if(paint.fade)paint.frozenAt=Date.now()
+  }
+  if(trackPlayer&&!trackPlayer.paused){
+   trackPlayer.held=true
+   trackPlayer.pause()
+  }
+ }else if(!s.paused&&room.open){
+  room.close()
+  if(paint?.frozenAt){
+   const kit=paint,gap=Date.now()-kit.frozenAt
+   delete kit.frozenAt
+   kit.paths.forEach(stroke=>{
+    stroke.until+=gap
+    if(stroke.until>Date.now())setTimeout(()=>repaint(kit),stroke.until-Date.now()+10)
+   })
+   repaint(kit)
+  }
+  if(trackPlayer?.held){
+   trackPlayer.held=false
+   trackPlayer.play().catch(()=>note('Возобновите запись на ПК'))
+  }
+ }
+}
 function render(){
  hushClip(state)
  let s=state,r=s.room,visitor=!s.host&&!s.me,inHall=s.phase==='lobby'
  let token=[s.stamp,s.me,s.remote,s.duel?false:s.done,visitor,inHall?JSON.stringify([r,s.chart]):'',s.pages?.length,s.vote,s.cursor,(s.host||s.remote)&&s.room.automatic].join('|')
  if(last!==token){
- soundCue(s)
+ if(!s.paused)soundCue(s)
  const naval=s.phase==='event'&&s.room.mode==='fleet'&&s.panel?.action==='fire'
  const fixed=naval&&!!document.querySelector('.navalRound')
  const oldTop=window.scrollY
@@ -332,6 +374,8 @@ function render(){
  if(!s.host&&inHall&&s.invite)$('status').insertAdjacentHTML('beforeend',`<button id="portalButton" onclick="inviteGuests()"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h6v6H1zM13 1h6v6h-6zM1 13h6v6H1zM11 10v4h4v5m4-9v5m-8 2v3M1 10h6"/></svg>Пригласить</button>`)
  if(s.host)$('status').insertAdjacentHTML('beforeend',`<div id="soundbar" class="row">${hostAudio()}</div>${inHall?`<label class="ageSwitch" title="Для всех игр с тематическими заданиями">Темы <select id="audience" onchange="state.room.friends=this.value==='pals';adjust('adult',this.value==='late')"><option value="base">🟢 Семейный</option><option value="pals" ${r.friends?'selected':''}>🟡 Для друзей</option><option value="late" ${r.adult?'selected':''}>🔴 Без тормозов 18+</option></select></label>`:''}`+(!inHall&&s.phase!=='brief'?`<button class="ghost" onclick="send('auto')">${r.automatic?'Авто ✓':'Вручную'}</button><span id="autotimer"></span>`:''))
  if(visitor)guest();else if(inHall)lobby();else if(s.phase==='brief')leadIn(s);else game()
+ if((s.host||s.remote)&&!inHall&&s.phase!=='end')$('status').insertAdjacentHTML('beforeend',`<button id="hold" class="yellow" onclick="send('pause')">⏸ Пауза</button>`)
+ if(inHall&&(s.host||s.me))$('status').insertAdjacentHTML('beforeend',motionButton())
  guideButton(s)
  extrasBar(s)
  if(inHall)root.insertAdjacentHTML('beforeend',`<aside class="sheet center" id="audienceNote" style="margin-top:16px;background:${r.adult?'#ffd4ce':'#f3edff'}"><b>18+ · ${r.adult?'Взрослые темы включены':'Взрослые темы выключены'}</b><br><small>В подборках 18+ есть вопросы об интимных отношениях и алкоголе. Игра не фильтрует ответы, рисунки и музыку участников.</small></aside>`)
@@ -341,6 +385,8 @@ function render(){
   $('status').insertAdjacentHTML('beforeend',controls)
  }
  }
+ syncBreak(s)
+ if(s.paused)return
  partyPulse(s)
  if($('guessTune'))markMusic(s)
  if(s.phase!=='brief'&&s.host&&typeof checkWait==='function'&&typeof punchlines!=='undefined')checkWait(s)
@@ -478,7 +524,7 @@ function trace(ctx,path,at=1){
 function repaint(kit){
  white(kit.view)
  if(!kit.fade)kit.view.drawImage(kit.archive,0,0)
- else kit.paths.filter(stroke=>stroke.until>Date.now()).forEach(stroke=>trace(kit.view,stroke))
+ else kit.paths.filter(stroke=>stroke.until>(kit.frozenAt??Date.now())).forEach(stroke=>trace(kit.view,stroke))
  if(kit.seed)kit.view.drawImage(kit.seed,0,0)
 }
 function undo(all=false){
@@ -509,8 +555,9 @@ function setupPad(){
   else trace(k.view,path,path.dots.length-1)
   stale=true
  }
+ k.release=()=>{if(path&&pad.hasPointerCapture(finger))pad.releasePointerCapture(finger)}
  pad.onpointerdown=e=>{
-  if(path||k.fuel<=0||e.button!==0)return
+  if(state.paused||path||k.fuel<=0||e.button!==0)return
   finger=e.pointerId
   pad.setPointerCapture(finger)
   path={dots:[],size:nibWidth,tint:k.shade}
@@ -518,7 +565,7 @@ function setupPad(){
   deposit(point(e),2)
  }
  pad.onpointermove=e=>{
-  if(!path||finger!==e.pointerId||k.fuel<=0)return
+  if(state.paused||!path||finger!==e.pointerId||k.fuel<=0)return
   const pt=point(e),prev=path.dots.at(-1)
   const span=Math.hypot(pt[0]-prev[0],pt[1]-prev[1])
   if(span>0)deposit(pt,Math.max(2,span))

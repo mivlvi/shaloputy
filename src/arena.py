@@ -1,4 +1,4 @@
-import random,time
+import random
 from collections import Counter
 from trivia import carousel,deal_quiz,sections,shelves,alternatives,take,options,collection,bluff_topics,decoys
 from afterhours import festival_reel,night_movies
@@ -96,7 +96,7 @@ class Arena(TallTales):
     if position not in range(len(s.menu)):return
     if s.phase=='detect' and key in s.claims.get(s.menu[position],[]):return
     s.ballots[key]=position
-  s.times[key]=max(0,s.deadline-time.monotonic())
+  s.times[key]=max(0,s.deadline-s.now())
   s.done.add(key)
   if len(s.done)==s.size:s.resolve()
  def resolve(s):
