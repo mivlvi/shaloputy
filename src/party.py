@@ -404,7 +404,7 @@ def booth(code):
  if code=='control.js':return send_file(home/'booth.js',max_age=0)
  if code=='studio.js':return send_file(home/'studio.js',max_age=0)
  if code!='preview' and (not re.fullmatch('[a-f0-9]{16}',code) or code+'.mp3' not in studio.NameToInfo):abort(404)
- folder=Path(sys.executable).parent if getattr(sys,'frozen',False) else home
+ folder=Path(sys.executable).parent if getattr(sys,'frozen',False) else home.parent
  custom=folder/'Голос'/('Проба.mp3' if code=='preview' else code+'.mp3')
  if custom.is_file() and 512<custom.stat().st_size<10000000:
   return send_file(custom,mimetype='audio/mpeg',max_age=0)

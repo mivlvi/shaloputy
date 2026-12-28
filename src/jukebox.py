@@ -3,7 +3,7 @@ from pathlib import Path
 from functools import lru_cache
 import numpy as np
 
-music_dir=Path(sys.executable if getattr(sys,'frozen',False) else __file__).parent/'Музыка'
+music_dir=(Path(sys.executable).parent if getattr(sys,'frozen',False) else Path(__file__).parent.parent)/'Музыка'
 library='Своя музыка'
 _score="""
 Классика

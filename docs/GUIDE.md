@@ -32,35 +32,37 @@
 <a id="python"></a>
 ## Запуск из исходников
 
-На macOS и Linux в папке исходников с Python 3.11 выполните
+Команды выполняйте из корня репозитория. Код и ресурсы находятся в `src/`. Папки `Музыка` и `Голос` остаются в корне.
+
+На macOS и Linux с Python 3.11 выполните
 
 ```sh
 python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python party.py
+.venv/bin/python -m pip install -r src/requirements.txt
+.venv/bin/python src/party.py
 ```
 
 Проверено на Windows x64 с Python 3.10. В PowerShell из папки проекта выполните
 
 ```powershell
 py -3.10 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe party.py
+.\.venv\Scripts\python.exe -m pip install -r src/requirements.txt
+.\.venv\Scripts\python.exe src/party.py
 ```
 
 Для сборки собственного EXE в той же папке выполните
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
-.\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm .\Шалопуты.spec
+.\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm src/Шалопуты.spec
 New-Item -ItemType Directory -Force -Path .\dist\Музыка, .\dist\Данные
 .\dist\Шалопуты.exe
 ```
 
-Сборка берёт ресурсы из списка в `Шалопуты.spec`. Пользовательские файлы в EXE не встраиваются. Для запуска тестов с временными игровыми данными выполните
+Сборка берёт ресурсы из списка в `src/Шалопуты.spec`. Пользовательские файлы в EXE не встраиваются. Для запуска тестов с временными игровыми данными выполните
 
 ```powershell
-Get-ChildItem -Filter 'audit_*.py' | ForEach-Object {
+Get-ChildItem -Path .\src -Filter 'audit_*.py' | ForEach-Object {
     & .\.venv\Scripts\python.exe $_.FullName
     if ($LASTEXITCODE -ne 0) { throw $_.Name }
 }

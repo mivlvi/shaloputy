@@ -20,7 +20,7 @@
 *.csv
 *.tsv
 *.zip
-!/studio.zip
+!/src/studio.zip
 *.7z
 *.exe
 *.lnk
@@ -33,6 +33,7 @@ secrets.*
 *.bak
 
 # Локальная сборка
+/delivery/
 /build/
 /dist/
 /updated/

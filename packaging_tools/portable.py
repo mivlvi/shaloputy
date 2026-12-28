@@ -11,8 +11,8 @@ assert edition == ('macOS' if apple else system) + '-' + machine
 title = 'Шалопуты'
 binary = title + ('.exe' if windows else '')
 launch = 'Запустить.command' if apple else binary
-root = Path.cwd()
-sys.path.insert(0, str(root))
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / 'src'))
 os.environ['PARTY_TEST'] = 'yes'
 import party
 
@@ -30,13 +30,18 @@ def _notices(folder):
 def _assemble(folder):
     (folder / 'Данные').mkdir(parents=True)
     (folder / 'Музыка').mkdir()
-    shutil.copy2(Path('dist') / binary, folder / binary)
+    shutil.copy2(root / 'dist' / binary, folder / binary)
     if apple:
         command = folder / launch
         command.write_text('#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec ./Шалопуты\n', encoding='utf8')
         command.chmod(0o755)
-    for leaf in ('README.md','GUIDE.md','LICENSE','LICENSE.md','THIRD_PARTY.md','CMUdict-LICENSE.txt','Музыка/README.md'):
-        shutil.copyfile(leaf, folder / leaf)
+    for leaf in ('LICENSE','Музыка/README.md'):
+        shutil.copyfile(root / leaf, folder / leaf)
+    for leaf in ('GUIDE.md','THIRD_PARTY.md','CMUdict-LICENSE.txt'):
+        shutil.copyfile(root / 'docs' / leaf, folder / leaf)
+    for leaf in ('README.md','LICENSE.md'):
+        page = (root / leaf).read_text(encoding='utf8')
+        (folder / leaf).write_text(page.replace('](docs/', ']('), encoding='utf8')
     _notices(folder / 'licenses')
     start = 'Откройте ' + launch if apple or windows else 'Откройте терминал в этой папке и выполните ./Шалопуты'
     (folder / 'Запуск.txt').write_text(f"""Шалопуты · {edition}
