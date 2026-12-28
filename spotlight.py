@@ -187,7 +187,7 @@ class Spotlight:
   label=current(s.prefs)
   style=s._fresh([word for block in variants(styles,label) for word in block.split('|')])
   models={k:s.order[i-1-s.turn%(s.size-1)] for i,k in enumerate(s.order)}
-  drawings=yield from s.scene('sketch','Портрет соседа',style+' · без подписей и инициалов',private={k:dict(secret='Нарисуйте · '+s.nick(v)) for k,v in models.items()})
+  drawings=yield from s.scene('sketch',style,'Без подписей и инициалов',private={k:dict(secret='Нарисуйте · '+s.nick(v)) for k,v in models.items()})
   for index,artist in enumerate(sample(list(drawings),len(drawings)),1):
    person=models[artist]
    image=drawings[artist][0]

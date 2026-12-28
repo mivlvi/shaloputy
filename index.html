@@ -39,6 +39,19 @@
 #localSeat:hover{background:#98e9bd}
 .inviteActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .inviteActions button{padding:9px 3px;font-size:14px;overflow-wrap:anywhere}
+#task .taskFocus,#task .sentence{font-size:clamp(23px,3vw,36px);font-weight:750;line-height:1.22;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:pretty;margin:0}
+#task .taskLabel{font-size:clamp(15px,1.45vw,18px);font-weight:650;line-height:1.3;letter-spacing:normal;color:#51496b;overflow-wrap:anywhere}
+#task :is(.ring,.masquerade) .taskLabel{color:#efe4ff}
+#task .stageheading>.spread{gap:7px;flex-wrap:wrap}
+#task .stageheading>.spread .primary,#task .leaf>.primary{font-size:15px;padding:9px 14px;box-shadow:0 3px #241d43}
+#task .stageheading .taskLabel+.taskFocus{margin-top:-4px}
+#task .secret .taskFocus{margin-bottom:4px}
+#task .stageheading p{overflow-wrap:anywhere}
+#task .answer:disabled{opacity:1;color:#242039;-webkit-text-fill-color:currentColor}
+#task .answer{font-size:clamp(17px,1.65vw,21px)}
+#task .sentence{line-height:1.45}
+#task .work h3{font-size:clamp(18px,1.7vw,22px);line-height:1.3}
+#task .drawingWord{font-size:clamp(22px,2.4vw,30px);overflow-wrap:anywhere}
 </style>
 <style>
 #inviteCard{color:var(--ink);width:min(390px,94vw);max-height:94dvh;padding:16px;border:3px solid var(--ink);border-radius:24px;box-shadow:5px 6px var(--ink);background:#f7f5ff;text-align:center}
@@ -114,7 +127,7 @@ function storyPanel(s){
  }
  if(s.done)return story+'<b>Готово ✓ Ждём остальных</b></article>'
  if(writing)return story+`<p>Впишите выдумку в нужном падеже. Чем короче, тем убедительнее.</p><form class="stack" onsubmit="event.preventDefault();submitTask(true)"><input id="line" value="${esc(s.draft?.line)}" maxlength="46" placeholder="Слово или фраза до 7 слов" required autocomplete="off" oninput="stale=true;document.querySelector(&quot;.sentence mark&quot;).textContent=this.value||&quot;________&quot;"><button class="primary">Отправить выдумку</button></form></article>`
- return story+`<h2>Правда или ложь?</h2><div class="verdict"><button style="background:#94efcd" onclick="decide(this,${s.cursor},true)">✓ Правда</button><button style="background:#ffb6c8" onclick="decide(this,${s.cursor},false)">✕ Ложь</button></div><p>Правдивая версия одна. Оцените каждое утверждение. Изменить ответ нельзя.</p></article>`
+ return story+`<p class="taskLabel">Правда или ложь?</p><div class="verdict"><button style="background:#94efcd" onclick="decide(this,${s.cursor},true)">✓ Правда</button><button style="background:#ffb6c8" onclick="decide(this,${s.cursor},false)">✕ Ложь</button></div><p>Правдивая версия одна. Оцените каждое утверждение. Изменить ответ нельзя.</p></article>`
 }
 async function decide(el,cursor,believe){
  let keys=el.parentElement.querySelectorAll('button')
@@ -131,14 +144,14 @@ function challenge(s){
  let ribbon=s.room.mode==='smart'?(s.final?'Финал':('Тур '+s.heat+' · ×'+s.heat)):''
  let panel=`<div class="spread"><b class="chip">${ribbon} ${esc(s.subject)}</b><b>${header}</b></div>
  ${stake?'<p>Верный ответ приносит ставку и очки за скорость. Ошибка или пропуск забирают ставку. Выберите долю своих очков.</p>':''}
- ${s.prompt?`<h2>${esc(s.question||s.prompt)}</h2>`:''}`
+ ${s.prompt?`<h2 class="${review?'taskLabel':'taskFocus'}">${esc(s.question||s.prompt)}</h2>`:''}`
  if(review){
- panel+=`<div class="sheet center" style="background:#b4f2dc"><small>Правильный ответ</small><h2>${esc(s.correct)}</h2></div>
+ panel+=`<div class="sheet center" style="background:#b4f2dc"><small>Правильный ответ</small><h2 class="taskFocus">${esc(s.correct)}</h2></div>
  ${s.authors.map(a=>`<div>🎭 «${esc(a.text)}» — ${a.by.map(esc).join(', ')}</div>`).join('')}
  ${s.results.map(entry=>`<div class="spread rank"><div><b>${entry.hit?'✅':'○'} ${esc(entry.who)}</b><p>${esc(entry.reply)||'Пропуск'}</p></div><b>${entry.gain>0?'+':''}${entry.gain}</b></div>`).join('')}
  ${onward(s.turn===s.limit?'Итоги':'Дальше')}`
  }else{
- if(s.done)panel+='<h2>Принято ✓</h2>'
+ if(s.done)panel+='<p class="taskLabel">Принято ✓</p>'
  else if(options.length)panel+='<div class="grid">'+options.map((entry,i)=>`<button class="answer" ${s.host||s.blocked?.includes(i)?'disabled':''} onclick="send('submit',{vote:${stake?entry:i}})">${esc(entry)}${stake?'%':''}${s.blocked?.includes(i)?' · ваш ответ':''}</button>`).join('')+'</div>'
  else if(!s.host)panel+=(made?'<p>Не выдайте правду. Сделайте выдумку убедительной!</p>':'<small>Ответьте на русском или английском, если вопрос не требует конкретного языка или записи.</small>')+field(made?'Ваша выдумка':'Ваш ответ','Отправить')
  if(s.host)panel+=onward('Завершить этап')
@@ -372,17 +385,17 @@ function game(){
  return
  }
  if(live&&!artist){
- pane.innerHTML=`<div class="sheet"><div class="spread"><h2>Рисует ${esc(s.artist)}</h2><b style="letter-spacing:3px">${esc(s.hint)}</b></div><img id="stream" hidden class="art"><div>${s.host?onward('Показать ответ'):s.done?'<h2>Верно! 🎉</h2>':field('Ваша догадка','Ответить')}</div><div class="feed" id="feed"></div></div>`;return
+ pane.innerHTML=`<div class="sheet"><div class="spread"><span class="taskLabel">Рисует ${esc(s.artist)}</span><b class="taskFocus" style="letter-spacing:3px">${esc(s.hint)}</b></div><img id="stream" hidden class="art"><div>${s.host?onward('Показать ответ'):s.done?'<h2>Верно! 🎉</h2>':field('Ваша догадка','Ответить')}</div><div class="feed" id="feed"></div></div>`;return
  }
  if(s.host||s.done||s.phase==='pick'&&!artist){
  let info={pick:esc(s.artist)+' выбирает слово',draw:comic?'Продолжаем комиксы':mode==='bot'?'Рисуем для Кляксы':'Все рисуют!',story:'Придумываем завязку',guess:'Угадываем рисунки'}
  pane.innerHTML=`<div class="sheet hero center" style="padding:8vh 15px"><div style="font-size:72px">${s.done?'✅':ico}</div><h1>${s.done?'Готово!':info[s.phase]}</h1><p>${s.done?'Ждём остальных игроков':'Задания на экранах игроков'}</p>${s.phase==='guess'?'<b id="awaitWords"></b>':s.host?'<button onclick="send(\'next\')">Завершить этап</button>':''}</div>`;return
  }
  if(s.phase==='guess'||s.phase==='story'){
- pane.innerHTML=`<div class="sheet studio wide"><h2>${comic?(s.opening?'Придумайте завязку. Действие происходит '+esc(s.opening):'С чего начнётся ваш комикс?'):s.turn===s.limit?'Финальная догадка. Что нарисовано?':'Что нарисовано?'}</h2>${comic?'':s.prior[0].pic?'<img class="art" src="'+s.prior[0].pic+'">':'<p>Художник оставил чистый лист</p>'}${field(comic?'Однажды…':'Ваша догадка','Готово')}</div>`;return
+ pane.innerHTML=`<div class="sheet studio wide"><h2 class="taskFocus">${comic?(s.opening?'Придумайте завязку. Действие происходит '+esc(s.opening):'С чего начнётся ваш комикс?'):s.turn===s.limit?'Финальная догадка. Что нарисовано?':'Что нарисовано?'}</h2>${comic?'':s.prior[0].pic?'<img class="art" src="'+s.prior[0].pic+'">':'<p>Художник оставил чистый лист</p>'}${field(comic?'Однажды…':'Ваша догадка','Готово')}</div>`;return
  }
  let choices=s.hand.length?`<div class="row">${s.hand.map((v,i)=>`<button id="word${i}" class="ghost" onclick="choose(${i})">${esc(v)}</button>`).join('')}</div>${r.custom?'<input id="line" placeholder="Или своё слово" maxlength="70" oninput="chosen=this.value;mark()">':''}`:''
- pane.innerHTML=`<div class="stack studio wide"><h2>${comic?'Следующий кадр':s.hand.length?'Выберите слово'+(s.phase==='draw'?' и рисуйте':''):'Рисуем · '+esc(s.goal||s.prior?.[0].line)}</h2>${choices}${comic?'<div id="prior">'+s.prior.map(p=>p.pic?'<img src="'+p.pic+'">':'<b>'+esc(p.line)+'</b>').join('')+'</div>':''}${s.phase==='pick'?'<button class="primary" onclick="submitTask(true)">Начать рисовать</button>':toolsHTML()}${live?'<div id="feed" class="feed"></div>':' '}</div>`
+ pane.innerHTML=`<div class="stack studio wide"><h2 class="drawingWord">${comic?'Следующий кадр' :s.hand.length?'Выберите слово'+(s.phase==='draw'?' и рисуйте':''):'<span class="taskLabel">Рисуем · </span>'+esc(s.goal||s.prior?.[0].line)}</h2>${choices}${comic?'<div id="prior">'+s.prior.map(p=>p.pic?'<img src="'+p.pic+'">':'<b>'+esc(p.line)+'</b>').join('')+'</div>':''}${s.phase==='pick'?'<button class="primary" onclick="submitTask(true)">Начать рисовать</button>':toolsHTML()}${live?'<div id="feed" class="feed"></div>':' '}</div>`
  chosen=s.draft?.line||s.hand[0]||''
  if($('line')&&!s.hand.includes(chosen))$('line').value=chosen
  mark();stale=false

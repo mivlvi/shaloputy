@@ -120,7 +120,7 @@ class FestivalGames(Workshop,Spotlight,Midnight,HeadToHead):
   for i,team in enumerate(groups):
    cards={k:dict(text=answers[k]) for k in team if k in answers}
    tally,art=yield from s.vote(cards,cards,prompts[team[0]],'Голосуйте за лучшую реплику. За себя нельзя.',100)
-   yield from s.scene('reveal',f'Дуэль {i+1} из {len(groups)}',prompts[team[0]],tiles=art)
+   yield from s.scene('reveal',prompts[team[0]],context=f'Дуэль {i+1} из {len(groups)}',tiles=art)
   if len(groups)>1:yield from s.recap('Короли микрофона')
  def macro(s):
   subject=s.drawbag.pick('meme')
@@ -327,7 +327,7 @@ class FestivalGames(Workshop,Spotlight,Midnight,HeadToHead):
    if risk:
     if wave%2:
      code=''.join(str(randint(0,9)) for _ in range(3+wave//2))
-     yield from s.scene('wait','Запомните код',code,seconds=4)
+     yield from s.scene('wait',code,context='Запомните код',seconds=4)
      rescue=yield from s.scene('pin','Повторите код по памяти','Ошиблись в вопросе? Сохраните жизнь!',length=len(code),seconds=12,who=risk)
     else:
      a,b,c=sample(range(3,15),3)

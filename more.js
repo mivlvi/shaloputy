@@ -86,6 +86,14 @@ function tile(t,ordinal){
  let idea=t.poster?poster(t.poster,t.text):t.tee!=null?`<div class="jersey" style="background:${palette[t.tee]}"><img src="${t.pic}"><b>${esc(t.text)}</b></div>`:`${t.pic?'<img class="art" src="'+t.pic+'">':''}<h3>${esc(t.text)}</h3>`
  return `<div class="sheet leaf work"><div class="spread"><b>${esc(t.author)||'№ '+(ordinal+1)}</b>${t.stars!=null?'<b>★ '+t.stars+'</b>':''}</div>${idea}${t.sub?'<b>'+esc(t.sub)+'</b>':''}${t.foot?'<p>'+esc(t.foot)+'</p>':''}</div>`
 }
+function stageCopy(card){
+ const personal=Boolean(card.secret)
+ const lead=personal?'p':'h2'
+ const context=card.context?`<p class="taskLabel">${esc(card.context)}</p>`:''
+ const instruction=card.note?`<p>${esc(card.note)}</p>`:''
+ const assignment=personal?`<div class="secret"><small>Только для вас</small><h2 class="taskFocus">${esc(card.secret)}</h2>${esc(card.hint)}</div>`:''
+ return `${context}<${lead} class="${personal?'taskLabel':'taskFocus'}">${esc(card.title)}</${lead}>${assignment}${instruction}`
+}
 function playEvent(s,pane){
  if(s.room.mode==='masks')return maskBoard(s,pane)
  if(['coil','gesture','relics','omens'].includes(s.room.mode))return midnightView(s,pane)
@@ -94,8 +102,7 @@ function playEvent(s,pane){
  if(s.panel.fighters)return ringView(s,pane)
  let x=s.panel,playing=x.participate&&!s.done&&x.action!=='wait'
  let deck=x.tiles?.length?`<div class="grid">${x.tiles.map(tile).join('')}</div>`:''
- let pieces=`<div class="sheet leaf stageheading" style="--wash:${types[s.room.mode][3]}"><div class="spread"><span class="caption">${x.action==='reveal'?'На общем экране':x.needed?'Ход игроков':'Результат'}</span>${s.host&&!x.awaitAll?onward(x.action==='reveal'?'Дальше':'Завершить этап'):''}</div><h2>${esc(x.title)}</h2><p>${esc(x.note)}</p>
- ${x.secret?`<div class="secret"><small>Только для вас</small><h2>${esc(x.secret)}</h2>${esc(x.hint)}</div>`:''}
+ let pieces=`<div class="sheet leaf stageheading" style="--wash:${types[s.room.mode][3]}"><div class="spread"><span class="caption">${x.action==='reveal'?'На общем экране':x.needed?'Ход игроков':'Результат'}</span>${s.host&&!x.awaitAll?onward(x.action==='reveal'?'Дальше':'Завершить этап'):''}</div>${stageCopy(x)}
  ${x.places?'<div class="row">'+x.places.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div>':''}
  ${x.poster?poster(x.poster):''}${x.image?'<img class="art" src="'+x.image+'">':''}
  ${s.done?'<b>Принято ✓</b>':!s.host&&!x.participate&&x.action!=='reveal'?'<b>Сейчас ход других игроков.</b>':''}</div>`
@@ -195,7 +202,7 @@ function zoomDream(card){
 }
 function ringView(s,pane){
  const x=s.panel,live=x.action==='duel'
- pane.innerHTML=`<section class="ring studio wide stack center"><h2>${esc(x.title)}</h2><b>${esc(x.note)}</b>
+ pane.innerHTML=`<section class="ring studio wide stack center">${live?stageCopy({context:x.title,title:x.note}):stageCopy(x)}
  <div class="fight">${x.fighters.map((r,i)=>`<div class="corner ${x.winner===i?'victor':''}">
  <h2>${x.winner===i?'👑 ':''}${esc(r.text)}</h2>
  <img src="${r.pic}" class="art">

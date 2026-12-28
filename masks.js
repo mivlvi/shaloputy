@@ -31,7 +31,7 @@ function maskBoard(s,pane){
    <button type="button" class="maskSun" onclick="send('submit',{vote:1,line:this.form.elements.say.value})">Я знаю!</button>
    <button type="button" onclick="send('submit',{vote:2,passTurn:true})">Пропустить ход</button></form>`
   }else{
-   face+=`<h2 class="maskPrompt">${esc(x.note)}</h2>`
+   face+=`<h2 class="maskPrompt taskFocus">${esc(x.note)}</h2>`
    caption=x.claim?'Игрок угадал свою карточку?':'Как ответить на вопрос?'
    if(open)controls=`<div class="maskVotes">${submit(0,'Да','maskSky')}${submit(1,'Нет','maskPink')}${submit(2,'Не знаю','maskSun')}</div>`
   }
@@ -45,7 +45,7 @@ function maskBoard(s,pane){
   if(x.tally.length)controls=`<div>Да · ${x.tally[0]}　Нет · ${x.tally[1]}　Не знаю · ${x.tally[2]}</div>`
  }
  if(x.rows)face=x.rows.map(p=>`<div class="maskSlip"><small>${esc(p.name)} · ${p.won?'ходов '+p.turns:'не угадано'} · +${x.gains.find(g=>g.name===p.name).amount}</small><strong>${esc(p.word)}</strong></div>`).join('')
- pane.innerHTML=`<article class="sheet stack masquerade"><small>🎭 Кто я?　✦　${esc(s.room.maskTopic)}</small><h2>${esc(x.title)}</h2>${face}<div>${esc(caption)}</div>${s.done?'<b>✓ Принято · ждём остальных</b>':''}${controls}${x.timed?'':onward(x.rows?'Дальше':act==='interview'?'Пропустить ход':act==='jury'?'Завершить голосование':act==='inscribe'?'Дополнить случайными':act==='lift'?'Начать отсчёт':'Дальше')}</article>`
+ pane.innerHTML=`<article class="sheet stack masquerade"><small>🎭 Кто я?　✦　${esc(s.room.maskTopic)}</small><h2 class="${act==='jury'?'taskLabel':''}">${esc(x.title)}</h2>${face}<div>${esc(caption)}</div>${s.done?'<b>✓ Принято · ждём остальных</b>':''}${controls}${x.timed?'':onward(x.rows?'Дальше':act==='interview'?'Пропустить ход':act==='jury'?'Завершить голосование':act==='inscribe'?'Дополнить случайными':act==='lift'?'Начать отсчёт':'Дальше')}</article>`
 }
 document.head.insertAdjacentHTML('beforeend',`<style>
 .masquerade{background:radial-gradient(circle at 5% 0%,#613995,transparent 58%),linear-gradient(140deg,#362054,#171836);color:#fff7eb;text-align:center;max-width:820px;margin:auto;overflow-wrap:anywhere;gap:14px}

@@ -33,14 +33,14 @@ class Workshop:
     options=_lineup()
     text=yield from s.scene('say','Свидетель · '+s.nick(speaker),'Придумайте описание или измените одно из четырёх предложенных.',who=[speaker],private={speaker:dict(suggestions=options)})
     brief=text.get(speaker,options[0])
-    drawings=yield from s.scene('sketch','Составьте фоторобот',brief,who=artists)
+    drawings=yield from s.scene('sketch',brief,context='Составьте фоторобот',who=artists)
     line=list(drawings)
     shuffle(line)
     if not line:
         yield from s.recap('Дело приостановлено','Нет готовых портретов.')
         return
     portraits=[dict(pic=drawings[k][0]) for k in line]
-    ballot=yield from s.scene('choose','Кого видел свидетель?',brief,who=[speaker],tiles=portraits,picks=['№ '+str(i+1) for i in range(len(line))])
+    ballot=yield from s.scene('choose',brief,context='Кого видел свидетель?',who=[speaker],tiles=portraits,picks=['№ '+str(i+1) for i in range(len(line))])
     if speaker in ballot:
         winner=line[ballot[speaker]]
         s.pay(winner,100)
@@ -80,10 +80,10 @@ class Workshop:
     if len(evidence)<2:
         yield from s.recap('Слушание перенесено','Нужны хотя бы две улики.')
         return
-    defence=yield from s.scene('say','Защитите свою версию',case,who=evidence,private={k:dict(image=p[0],hint='Одной фразой') for k,p in evidence.items()})
+    defence=yield from s.scene('say',case,context='Защитите свою версию',who=evidence,private={k:dict(image=p[0],hint='Одной фразой') for k,p in evidence.items()})
     labels={k:dict(pic=art[0],text=defence.get(k,'Без комментариев')) for k,art in evidence.items()}
-    counts,tiles=yield from s.vote(labels,evidence,'Вердикт присяжных',case+' За голос +50. За себя голосовать нельзя.')
-    yield from s.recap('Суд объявляет результаты',case,tiles=tiles)
+    counts,tiles=yield from s.vote(labels,evidence,case,'За голос +50. За себя голосовать нельзя.',context='Вердикт присяжных')
+    yield from s.recap(case,context='Суд объявляет результаты',tiles=tiles)
 
  def badtake(s):
     if not s.turn:
@@ -94,10 +94,10 @@ class Workshop:
     picks=[title,*sample(pool,3)]
     shuffle(picks)
     if s.config['movieText']:
-        votes=yield from s.scene('say','Что за фильм?',clue)
+        votes=yield from s.scene('say',clue,context='Что за фильм?')
         hits=[k for k,v in votes.items() if accepted(v,[title,alias],{folded(x) for x in pool})]
     else:
-        votes=yield from s.scene('choose','Что за фильм?',clue,picks=picks)
+        votes=yield from s.scene('choose',clue,context='Что за фильм?',picks=picks)
         hits=[k for k,v in votes.items() if picks[v]==title]
     for k in hits:s.pay(k,100,'hits')
     yield from s.recap(title,clue+' · Угадали '+str(len(hits))+' из '+str(s.size))
