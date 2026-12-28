@@ -87,12 +87,11 @@ function tile(t,ordinal){
  return `<div class="sheet leaf work"><div class="spread"><b>${esc(t.author)||'№ '+(ordinal+1)}</b>${t.stars!=null?'<b>★ '+t.stars+'</b>':''}</div>${idea}${t.sub?'<b>'+esc(t.sub)+'</b>':''}${t.foot?'<p>'+esc(t.foot)+'</p>':''}</div>`
 }
 function stageCopy(card){
- const personal=Boolean(card.secret)
- const lead=personal?'p':'h2'
- const context=card.context?`<p class="taskLabel">${esc(card.context)}</p>`:''
+ if(card.secret)return `<h2>${esc(card.title)}</h2>${card.note?`<p>${esc(card.note)}</p>`:''}
+ <div class="secret"><small>Только для вас</small><h2>${esc(card.secret)}</h2>${esc(card.hint)}</div>`
+ const caption=card.context?`<p class="taskLabel">${esc(card.context)}</p>`:''
  const instruction=card.note?`<p>${esc(card.note)}</p>`:''
- const assignment=personal?`<div class="secret"><small>Только для вас</small><h2 class="taskFocus">${esc(card.secret)}</h2>${esc(card.hint)}</div>`:''
- return `${context}<${lead} class="${personal?'taskLabel':'taskFocus'}">${esc(card.title)}</${lead}>${assignment}${instruction}`
+ return `${caption}<h2 class="taskFocus">${esc(card.title)}</h2>${instruction}`
 }
 function playEvent(s,pane){
  if(s.room.mode==='masks')return maskBoard(s,pane)
