@@ -35,7 +35,7 @@ function ocean(chart,move,last){
  const rows=chart.map((kind,cell)=>{
   const label=letters[cell%10]+(1+Math.floor(cell/10))
   const live=move&&kind==='water'
-  return (cell%10?'':'<b>'+label.slice(1)+'</b>')+`<button aria-label="${label}" class="${kind} ${last===cell?'splash':''}" ${live?`onclick="${move}(${cell})"`:'disabled'}>${signs[kind]}</button>`
+  return (cell%10?'':'<b>'+label.slice(1)+'</b>')+`<button aria-label="${label}" class="${kind} ${last===cell?'splash':''}" ${live?`onclick="${move}(${cell})"`:move?'aria-disabled="true" tabindex="-1"':'disabled'}>${signs[kind]}</button>`
  }).join('')
  return `<div class="ocean"><b></b>${[...letters].map(c=>'<b>'+c+'</b>').join('')}${rows}${flotilla(chart)}</div>`
 }
@@ -102,11 +102,15 @@ function pairTable(s,pane){
   if(x.personalLog)stage+=`<div class="logs soloLog"><section><strong>Ваши попытки</strong>${x.personalLog.map(([n,b,c])=>`<div><b>${n}</b> 🐂 ${b} 🐄 ${c}</div>`).join('')}</section></div>`
   if(x.logs)stage+='<div class="logs">'+x.logs.map((log,i)=>`<section><strong>${esc(x.names[i])}${x.codes?' · '+esc(x.codes[i]):''}</strong>${log.map(([n,b,c])=>`<div><b>${n}</b> 🐂 ${b} 🐄 ${c}</div>`).join('')}</section>`).join('')+'</div>'
  }
- if(x.faces)stage='<div class="twins">'+x.faces.map((f,i)=>`<button class="${f?'turned':''} ${x.flash?.includes(i)?'shine':''}" ${f||!active?'disabled':`onclick="pairPick(${i})"`}>${f||'✦'}</button>`).join('')+'</div>'
+ if(x.faces)stage='<div class="twins">'+x.faces.map((f,i)=>`<button class="${f?'turned':''} ${x.flash?.includes(i)?'shine':''}" ${!active?'disabled':f?'aria-disabled="true" tabindex="-1"':`onclick="pairPick(${i})"`}>${f||'✦'}</button>`).join('')+'</div>'
  if(x.coins)stage='<div class="treasure">'+x.coins.map((v,i)=>`<div><button ${active?`onclick="pairPick(${i})"`:'disabled'}><span>${['👑','💎','🪙'][i]}</span>${v}</button>${x.crews?`<b>+${x.cuts[i]}</b><small>${x.crews[i].map(esc).join(', ')||'Пусто'}</small>`:''}</div>`).join('')+'</div>'
  if(x.number)stage=`<small>${x.trail.join(' → ')}</small><div class="balloon">${x.number}</div>${active?'<div class="row"><button onclick="pairPick(0)">↓ Ниже</button><button class="yellow" onclick="pairPick(1)">↑ Выше</button></div>':''}${x.predictions?.map(([n,b,v])=>`<b>${esc(n)} ${b?'↑':'↓'} +${v}</b>`).join(' ')||''}`
  const gains=x.gains?.map(g=>`<b class="chip">${esc(g.name)} +${g.amount}</b>`).join(' ')||''
  pane.innerHTML=`<div class="sheet stack tabletop ${mode==='fleet'&&x.action==='fire'?'navalRound':''}" style="--wash:${types[mode][3]}"><div class="spread"><h2>${esc(x.title)}</h2>${x.action==='reveal'&&!x.pause?onward('Дальше'):''}</div><div class="seaReport">${esc(x.note)}</div>${mode==='fleet'&&x.action==='fire'?`<b>${active?'Ваш ход':'Наблюдайте за полем'}</b>`:s.done?'<b>✓ Принято · ждём остальных</b>':active?'<b>Ваш ход</b>':''}${stage}<div>${gains}</div></div>`
+ if(active&&['drop','flip','chest','higher','fire','harbour'].includes(x.action)){
+  const hint=x.action==='higher'?'W / ↑ — выше, S / ↓ — ниже':(x.action==='drop'||x.action==='chest'?'A / D или ← →':'WASD или стрелки')+' · Enter — выбрать'
+  pane.querySelector('.tabletop').insertAdjacentHTML('beforeend',`<small class="keyboardTip">На ПК · ${hint}</small>`)
+ }
  if(mode==='fleet'&&x.action==='fire'&&$('chosenFoe')){
   if(x.targets.includes(seaTarget))$('chosenFoe').value=seaTarget
   chooseSea()

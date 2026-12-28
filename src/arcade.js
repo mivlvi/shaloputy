@@ -53,7 +53,7 @@ function arcadeView(s,pane){
  pane.innerHTML=`<div class="arcHold" style="--deep:${dark};--shine:${light}"><h2>${esc(x.title)}</h2><div>${esc(x.note)}</div>${bars}${opponentField(x,active)}${body}
  ${x.clue?`<div class="arcClue">${esc(x.clue)}</div>`:''}
  ${s.done?(mode==='highnoon'&&x.action==='trigger'?'<b>Фальстарт · ждите следующей перестрелки</b>':'<b>✓ Принято · ждём остальных</b>'):active?'':!s.host&&x.action!=='reveal'&&!x.clue?'<b>Ход соперника</b>':''}
- ${pad}${recap}${x.gains?onward('Дальше'):''}</div>`
+ ${active&&x.action==='trigger'?'<small class="keyboardTip">На ПК · пробел — выстрел</small>':''}${pad}${recap}${x.gains?onward('Дальше'):''}</div>`
  if(x.gains&&x.gains.some(g=>g.amount))celebrateTable()
  if(x.losses?.some(Boolean))keysound(110,0,.1,.25)
 }

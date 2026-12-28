@@ -15,7 +15,7 @@ function midnightView(s,pane){
    if(playing)tools=`<button class="mint" onclick="pairPick(0)" style="background:${aurora[seat]}">Я готов · № ${seat+1}</button>`
   }else{
    show=`<canvas id="ring" width="1140" height="780"></canvas><div id="coilRanks"></div>`
-   if(playing)tools=`<b id="coilName" style="color:${aurora[seat]}">Вы · № ${seat+1} · ${esc(s.me)}</b><div id="helm">${['↑','→','↓','←'].map((arrow,i)=>`<button aria-label="${['Вверх','Вправо','Вниз','Влево'][i]}" style="--h:${aurora[seat]}" onpointerdown="event.preventDefault();pairPick(${i})" onclick="if(!event.detail)pairPick(${i})">${arrow}</button>`).join('')}</div><small>Проведите по полю или нажимайте стрелки</small>`
+   if(playing)tools=`<b id="coilName" style="color:${aurora[seat]}">Вы · № ${seat+1} · ${esc(s.me)}</b><div id="helm">${['↑','→','↓','←'].map((arrow,i)=>`<button aria-label="${['Вверх','Вправо','Вниз','Влево'][i]}" style="--h:${aurora[seat]}" onpointerdown="event.preventDefault();pairPick(${i})" onclick="if(!event.detail)pairPick(${i})">${arrow}</button>`).join('')}</div><small>Свайп или кнопки · На ПК — WASD или стрелки</small>`
   }
  }else if(s.room.mode==='gesture'){
   if(x.words&&playing)tools='<div class="grid">'+x.words.map((w,i)=>`<button class="mint" onclick="pairPick(${i})">${esc(w)}</button>`).join('')+'</div>'
@@ -55,10 +55,45 @@ function midnightView(s,pane){
   requestAnimationFrame(now=>glowField(board,now))
  }
 }
+function steerCells(action,heading){
+ const layout={
+  drop:['.gravity .chute',7],flip:['.twins button',4],chest:['.treasure button',3],
+  fire:['.seaPair section:not([hidden]) .ocean button',10],harbour:['#dock .ocean button',10]
+ }[action]
+ if(!layout)return
+ const [selector,width]=layout
+ const board=action==='fire'?document.querySelector('#task '+selector+'[onclick]')?.closest('.ocean'):null
+ const cells=[...(board?board.querySelectorAll('button'):document.querySelectorAll('#task '+selector))]
+ const stride=[-width,1,width,-1][heading]
+ if(!cells.length||cells.length===width&&Math.abs(stride)===width)return
+ const cursor=cells.indexOf(document.activeElement)
+ if(cursor<0){
+  const first=(stride<0?cells.slice().reverse():cells).find(tile=>tile.hasAttribute('onclick'))
+  if(first)first.focus()
+  return Boolean(first)
+ }
+ if((cursor%width===width-1&&stride===1)||(cursor%width===0&&stride===-1))return true
+ let next=cursor+stride
+ while(cells[next]?.disabled)next+=stride
+ cells[next]?.focus()
+ return true
+}
 addEventListener('keydown',e=>{
- if(!state.serpent||!state.me||e.repeat)return
- const dir=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key)
- if(dir>=0){e.preventDefault();pairPick(dir)}
+ const panel=state.panel
+ if(state.host||!state.me||state.done||!panel?.participate||state.phase!=='event')return
+ if(e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return
+ if(e.target.isContentEditable||e.target.closest?.('input,textarea,select,[role="textbox"]'))return
+ const heading=({KeyW:0,KeyD:1,KeyS:2,KeyA:3,ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3})[e.code]??
+  ({w:0,d:1,s:2,a:3,ц:0,в:1,ы:2,ф:3,arrowup:0,arrowright:1,arrowdown:2,arrowleft:3})[e.key.toLowerCase()]
+ const act=panel.action
+ let choice
+ if(act==='slither'&&state.serpent)choice=heading
+ else if(act==='higher'&&(heading===0||heading===2))choice=heading===0?1:0
+ else if(act==='trigger'&&e.code==='Space'&&!e.target.closest?.('button,a'))choice=0
+ else if(heading!==undefined&&steerCells(act,heading)){e.preventDefault();return}
+ if(choice===undefined)return
+ e.preventDefault()
+ if(!e.repeat)pairPick(choice)
 })
 function coilSync(s){
  const canvas=$('ring'),frame=s.serpent||s.panel?.finishRing

@@ -314,6 +314,8 @@ class Table(Arena,FestivalGames):
    if host and s.phase=='lobby':result['update']=updates.status()
   result['remote']=bool(seats.get(key,{}).get('director')) and not host
   result['director']=next((p['name'] for p in seats.values() if p.get('director')),None)
+  if host or result['remote']:
+   result['pings']=[round(p['rtt']) if 'rtt' in p and not view['offline'] else None for p,view in zip(seats.values(),result['players'])]
   if s.queue:result.update(track=s.track,playlist=s.queue)
   if room['automatic'] and s.autotime:result['autoLeft']=max(0,int(s.autotime-clock()+.99))
   if host:
@@ -464,7 +466,13 @@ def play():
  action=data.get('action')
  with lock:
   table.tick()
-  if key in seats:seats[key]['seen']=clock()
+  if key in seats:
+   seat=seats[key]
+   if clock()-seat['seen']>10:seat.pop('rtt',None)
+   seat['seen']=clock()
+   sample_ms=data.get('rtt')
+   if type(sample_ms) is int and 0<=sample_ms<=9000:
+    seat['rtt']=(seat.get('rtt',sample_ms)*2+sample_ms)/3
   if action=='gallery' and (host or key in seats):
    offset=data.get('offset',0)
    return party_roll.chapter(offset if type(offset)==int and offset>=0 else 0)

@@ -51,6 +51,11 @@
 #task .sentence{line-height:1.45}
 #task .work h3{font-size:clamp(18px,1.7vw,22px);line-height:1.3}
 #task .drawingWord{font-size:clamp(22px,2.4vw,30px);overflow-wrap:anywhere}
+.playerPing{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;padding:3px 6px;border-radius:8px;color:#51496b;background:#efedf7}
+.playerPing[data-speed="fast"]{color:#075743;background:#c5f8e4}
+.playerPing[data-speed="medium"]{color:#794600;background:#ffe5a0}
+.playerPing[data-speed="slow"]{color:#862039;background:#ffced8}
+#task :is(.gravity,.ocean,.twins,.treasure) button:focus-visible{outline:3px solid #171530;outline-offset:-4px;box-shadow:inset 0 0 0 6px #ffec76}
 </style>
 <style>
 #inviteCard{color:var(--ink);width:min(390px,94vw);max-height:94dvh;padding:16px;border:3px solid var(--ink);border-radius:24px;box-shadow:5px 6px var(--ink);background:#f7f5ff;text-align:center}
@@ -183,17 +188,23 @@ function chain(s){
 const host=location.hash.slice(1),key=host&&location.hostname==='127.0.0.1'?'':localStorage.risoKey||(localStorage.risoKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''))
 let state={},last='',face=localStorage.risoFace==null?Math.floor(Math.random()*faces.length):Math.abs(parseInt(localStorage.risoFace)||0)%faces.length,queue=Promise.resolve(),warn,slot=0,paint=null,stale=false,work=false
 function note(msg){$('toast').textContent=msg;clearTimeout(warn);warn=setTimeout(()=>$('toast').textContent='',3200)}
+let lastRoundTrip
 function send(action='',extra={}){
  let packet={host,key,action,stamp:state.stamp,shown:state.pages?.length,panel:!!state.panel,restore:!last,...extra}
  queue=queue.then(async()=>{
+ if(lastRoundTrip!==undefined&&state.me){packet.rtt=lastRoundTrip;lastRoundTrip=undefined}
+ const measure=!action&&!state.host&&state.me
+ const sentAt=performance.now()
  let response=await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(packet),signal:AbortSignal.timeout(9000)})
  if(!response.ok)throw Error(response.status)
+ if(measure&&document.visibilityState==="visible")lastRoundTrip=Math.round(performance.now()-sentAt)
  let fresh=await response.json()
  if(fresh.error)return note(fresh.error)
  if(fresh.album)return save(fresh.album)
  if(fresh.panel===null)fresh.panel=state.panel
  if(fresh.pages===null)fresh.pages=state.pages
  if(fresh.prior===null)fresh.prior=state.prior
+ if(!fresh.me)lastRoundTrip=undefined
  if(action==='join'&&fresh.me){localStorage.risoName=fresh.me;localStorage.risoFace=face}
  state=fresh;render()
  }).catch(e=>{console.error(e);note('Проверяем соединение…')})
@@ -201,7 +212,7 @@ function send(action='',extra={}){
 }
 async function pulse(){if(!work){work=true;await (stale&&!state.done?submitTask(false):send());work=false}setTimeout(pulse,state.serpent?95:state.rush?75:state.duel||state.panel?.names?300:state.phase==='live'?480:1050)}
 function roster(){
- return state.players.map(p=>'<div class="pill '+(p.crown?'crowned ':'')+(p.offline?'muted':'')+'">'+(p.crown?'<span title="Лидер">👑</span>':'')+'<i>'+faces[p.face]+'</i>'+esc(p.name)+(p.name===state.director?' 🎛️':'')+(p.offline?' 💤':p.ready?' ✓':'')+(state.phase==='lobby'?(state.host?'<button title="Убрать" onclick="send(\'kick\',{name:state.players['+state.players.indexOf(p)+'].name})">×</button>':''):' · '+p.points)+'</div>').join('')||'<p>Ждём первых игроков…</p>'
+ return state.players.map((p,i)=>'<div class="pill '+(p.crown?'crowned ':'')+(p.offline?'muted':'')+'">'+(p.crown?'<span title="Лидер">👑</span>':'')+'<i>'+faces[p.face]+'</i>'+esc(p.name)+(state.pings?`<small class="playerPing" data-seat="${i}" title="Пинг до игрового сервера"></small>`:'')+(p.name===state.director?' 🎛️':'')+(p.offline?' 💤':p.ready?' ✓':'')+(state.phase==='lobby'?(state.host?'<button title="Убрать" onclick="send(\'kick\',{name:state.players['+state.players.indexOf(p)+'].name})">×</button>':''):' · '+p.points)+'</div>').join('')||'<p>Ждём первых игроков…</p>'
 }
 let shareShot
 function inviteGuests(){
@@ -339,9 +350,16 @@ function render(){
   }
  }
  if($('players')){
-  const signature=JSON.stringify([s.players,s.director])
+  const signature=JSON.stringify([s.players,s.director,!!s.pings])
   if($('players').dataset.roster!==signature){$('players').innerHTML=roster();$('players').dataset.roster=signature}
  }
+ if(s.pings)document.querySelectorAll('#players .playerPing').forEach(label=>{
+  const ms=s.pings[label.dataset.seat]
+  const value=ms==null?'— мс':ms+' мс'
+  if(label.textContent===value)return
+  label.textContent=value
+  label.dataset.speed=ms==null?'unknown':ms<90?'fast':ms<200?'medium':'slow'
+ })
  if($('start')){let m=(r.mode==='party'?Math.max(1,...r.playlist.map(id=>types[id][2])):types[r.mode][2])-s.players.length;$('start').disabled=m>0;$('start').textContent=m>0?'Ждём ещё · '+m:'Начать игру  →';if(r.mode==='party'&&r.playlist.length<2){$('start').disabled=true;$('start').textContent='Выберите минимум две игры'}}
  if(s.duel)syncDuel(s)
  if($('awaitWords'))$('awaitWords').textContent='Ответили · '+s.players.filter(p=>p.ready).length+' / '+s.players.length+' · Без таймера'
