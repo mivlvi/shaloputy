@@ -46,7 +46,7 @@ function hushClip(s){
 async function spinRecord(){
  const {clip,action,localSong}=state.panel
  trackPlayer?.pause()
- const speaker=trackPlayer=new Audio('/listen/'+clip)
+ const speaker=trackPlayer=new Audio(roomPath+'/listen/'+clip)
  speaker.code=clip
  if(localSong)speaker.onloadedmetadata=()=>{
   if(Number.isFinite(speaker.duration)&&speaker.duration>40)speaker.currentTime=Math.min(45,speaker.duration*.23)

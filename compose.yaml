@@ -1,0 +1,37 @@
+name: shaloputy
+services:
+  game:
+    build:
+      context: .
+      dockerfile: hosting/Dockerfile
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BIND: "127.0.0.1"
+      PORT: "8790"
+      ROOM_DATA: /data
+      TMPDIR: /data
+    volumes:
+      - rooms:/data
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8790/health',timeout=4)"]
+      interval: 20s
+      timeout: 5s
+      retries: 4
+  web:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./hosting/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+    depends_on:
+      game:
+        condition: service_healthy
+volumes:
+  rooms:

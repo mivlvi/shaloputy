@@ -27,7 +27,7 @@ function presenterOptions(){
  ${menu('hostTalk','Как часто',micTalk(),[['sparse','Начало и финал'],['normal','По ходу игры'],['chatty','Больше шуток']])}
  <label>Громкость<input id="micGain" type="range" min="0" max="1" step="0.05" value="${micLevel()}" oninput="localStorage[micKey(this.id)]=this.value;if(boothPlayer)boothPlayer.volume=+this.value;if(!+this.value)stopMic()"></label>
  <button class="yellow" id="tryMic" onclick="previewMic()" ${state.panel?.clip?'disabled':''}>▶ Проба голоса</button>
- ${state.host&&state.phase==='lobby'?'<button class="ghost" id="tryLocal" onclick="sampleLocal()">▶ Мой MP3</button>':''}`:''}
+ ${!online&&state.host&&state.phase==='lobby'?'<button class="ghost" id="tryLocal" onclick="sampleLocal()">▶ Мой MP3</button>':''}`:''}
  <button class="ghost" onclick="$('onAir').open=false">Готово</button></div></details>`
 }
 function setMic(key,value){

@@ -202,7 +202,9 @@ function chain(s){
  <div class="grid">${pics.map((p,n)=>`<div class="sheet leaf"><div class="spread"><b>${n+1}. ${esc(p.who)}</b><span>🗳️ <b data-stars="${p.index}"></b></span></div><img class="art" src="${p.pic}">
  ${!s.host?`<button class="${s.vote===p.index?'yellow':''}" onclick="send('submit',{vote:${p.index}})">${s.vote===p.index?'✓ Выбрано':'Отдать голос'}</button>`:''}</div>`).join('')}</div>`
 }
-const host=location.hash.slice(1),key=host&&location.hostname==='127.0.0.1'?'':localStorage.risoKey||(localStorage.risoKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''))
+const online=location.pathname.match(/^\/r\/([A-Z2-9]{6})\/(host)?$/)
+const roomPath=online?'/r/'+online[1]:''
+const host=online?online[2]||'':location.hash.slice(1),key=online||host&&location.hostname==='127.0.0.1'?'':localStorage.risoKey||(localStorage.risoKey=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''))
 let state={},last='',face=localStorage.risoFace==null?Math.floor(Math.random()*faces.length):Math.abs(parseInt(localStorage.risoFace)||0)%faces.length,queue=Promise.resolve(),warn,slot=0,paint=null,stale=false,work=false
 function note(msg){$('toast').textContent=msg;clearTimeout(warn);warn=setTimeout(()=>$('toast').textContent='',3200)}
 let lastRoundTrip
@@ -213,7 +215,11 @@ function send(action='',extra={}){
  if(lastRoundTrip!==undefined&&state.me){packet.rtt=lastRoundTrip;lastRoundTrip=undefined}
  const measure=!action&&!state.host&&state.me
  const sentAt=performance.now()
- let response=await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(packet),signal:AbortSignal.timeout(9000)})
+ let response=await fetch(roomPath+'/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(packet),signal:AbortSignal.timeout(9000)})
+ if(online&&[401,403,404,410].includes(response.status)){
+  location.replace(response.status===401?roomPath+'/':'/?closed=1')
+  return
+ }
  if(!response.ok)throw Error(response.status)
  if(measure&&document.visibilityState==="visible")lastRoundTrip=Math.round(performance.now()-sentAt)
  let fresh=await response.json()
@@ -234,7 +240,7 @@ function roster(){
 }
 let shareShot
 function inviteGuests(){
- const {url,image}=state.host?{url:state.urls[slot],image:'/qr/'+slot}:state.invite
+ const {url,image}=state.host?{url:state.urls[slot],image:roomPath+'/qr/'+slot}:state.invite
  shareShot=null
  $('guestLink').value=url
  $('guestCode').src=$('saveGuest').href=image
@@ -274,18 +280,19 @@ async function shareDesk(){
 function invitationPanel(){
  slot=state.sharedSlot||0
  const networks=state.urls.map((url,i)=>`<option value="${i}" ${i===slot?'selected':''}>${esc(state.networks?.[i]||'Сеть')} · ${esc(new URL(url).hostname)}</option>`).join('')
- const offline=new URL(state.urls[slot]).hostname==='127.0.0.1'
+ const offline=!online&&new URL(state.urls[slot]).hostname==='127.0.0.1'
  return `<section class="sheet center entryPanel">
  <h2>Вход в игру</h2>
- <a id="localSeat" target="_blank" rel="noopener noreferrer" href="/">🎮 Играть на этом ПК ↗</a>
+ ${online?'<b class="badge">Код · '+online[1]+'</b>':''}
+ <a id="localSeat" target="_blank" rel="noopener noreferrer" href="${online?roomPath+'/':'/'}">🎮 Играть на этом ПК ↗</a>
  <small>Откроется вкладка игрока. Оставьте эту вкладку ведущему.</small>
  ${offline?'<p>Подключитесь к Wi-Fi или VPN и перезапустите сервер для игры с друзьями.</p>':''}
  <div ${offline?'hidden':''}>
- <label>Сеть для гостей<select id="doorway" onchange="pickDoor(this.selectedIndex)">${networks}</select></label>
+ <label ${online?'hidden':''}>Сеть для гостей<select id="doorway" onchange="pickDoor(this.selectedIndex)">${networks}</select></label>
  <input id="link" aria-label="Гостевая ссылка" readonly onclick="this.select()">
  <div class="inviteActions"><button onclick="copyPortal(true)">Копировать ссылку</button><button class="yellow" onclick="shareDesk()">Поделиться</button></div>
  <img id="qr" class="qr" alt="QR-код для входа в игру">
- <small>Друзья могут войти с ПК или телефона в той же сети или VPN.</small>
+ <small>${online?'Отправьте ссылку друзьям. Если задан пароль, передайте его отдельно.':'Друзья могут войти с ПК или телефона в той же сети или VPN.'}</small>
  </div></section>`
 }
 function pickDoor(index){
@@ -325,7 +332,7 @@ function lobby(){
  filterShelf(lane)
  document.querySelector('.mode.on:not([hidden])')?.scrollIntoView({block:'nearest'})
 }
-function address(){$('qr').src='/qr/'+slot;$('link').value=state.urls[slot]}
+function address(){$('qr').src=roomPath+'/qr/'+slot;$('link').value=state.urls[slot]}
 function syncBreak(s){
  const room=$('breakRoom'),manager=s.host||s.remote
  if(s.paused&&!room.open){
@@ -375,6 +382,7 @@ function render(){
  if(!s.host&&inHall&&s.invite)$('status').insertAdjacentHTML('beforeend',`<button id="portalButton" onclick="inviteGuests()"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1h6v6H1zM13 1h6v6h-6zM1 13h6v6H1zM11 10v4h4v5m4-9v5m-8 2v3M1 10h6"/></svg>Пригласить</button>`)
  if(s.host)$('status').insertAdjacentHTML('beforeend',`<div id="soundbar" class="row">${hostAudio()}</div>${inHall?`<label class="ageSwitch" title="Для всех игр с тематическими заданиями">Темы <select id="audience" onchange="state.room.friends=this.value==='pals';adjust('adult',this.value==='late')"><option value="base">🟢 Семейный</option><option value="pals" ${r.friends?'selected':''}>🟡 Для друзей</option><option value="late" ${r.adult?'selected':''}>🔴 Без тормозов 18+</option></select></label>`:''}`+(!inHall&&s.phase!=='brief'?`<button class="ghost" onclick="send('auto')">${r.automatic?'Авто ✓':'Вручную'}</button><span id="autotimer"></span>`:''))
  if(s.me&&!s.host&&typeof presenterOptions==='function')$('status').insertAdjacentHTML('beforeend',presenterOptions())
+ if(online)$('status').insertAdjacentHTML('beforeend',`<a href="/" class="chip">← Комнаты · ${online[1]}</a>`)
  if(visitor)guest();else if(inHall)lobby();else if(s.phase==='brief')leadIn(s);else game()
  if((s.host||s.remote)&&!inHall&&s.phase!=='end')$('status').insertAdjacentHTML('beforeend',`<button id="hold" class="yellow" onclick="send('pause')">⏸ Пауза</button>`)
  if(inHall&&(s.host||s.me))$('status').insertAdjacentHTML('beforeend',motionButton())

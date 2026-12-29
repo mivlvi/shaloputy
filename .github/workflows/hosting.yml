@@ -1,0 +1,55 @@
+name: Self-hosting on Ubuntu
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'hosting/**'
+      - 'src/**'
+      - 'compose.yaml'
+      - '.dockerignore'
+      - '.github/workflows/hosting.yml'
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check isolated rooms
+        run: |
+          python -m pip install -r hosting/requirements.txt
+          python hosting/test_rooms.py
+      - name: Check systemd service
+        run: |
+          sudo mkdir /opt/shaloputy
+          sudo cp -r hosting src /opt/shaloputy/
+          cd /opt/shaloputy
+          sudo /usr/bin/python3 -m venv --without-pip .venv
+          sudo "$(command -v python)" -m pip --python .venv/bin/python install -r hosting/requirements.txt
+          sudo /usr/bin/python3 hosting/setup.py --local
+          sudo install -m 644 hosting/shaloputy.service /etc/systemd/system/
+          sudo systemctl daemon-reload
+          sudo systemctl start shaloputy
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8790/health
+          sudo systemctl stop shaloputy
+      - name: Check Docker Compose with HTTPS
+        run: |
+          python hosting/setup.py --ip 127.0.0.1
+          docker compose --profile https up --build --wait
+          curl --retry 5 --retry-connrefused --cacert certs/server.crt -fsS https://127.0.0.1:9443/health
+          docker compose --profile https down -v
+      - name: Package tracked sources
+        run: |
+          git archive --format=tar.gz --prefix=shaloputy/ -o Shaloputy-Hosting.tar.gz HEAD hosting src compose.yaml .dockerignore README.md docs LICENSE LICENSE.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shaloputy-Hosting
+          path: Shaloputy-Hosting.tar.gz
+          compression-level: 0

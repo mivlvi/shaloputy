@@ -1,0 +1,23 @@
+[Unit]
+Description=Shaloputy party rooms
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/shaloputy
+EnvironmentFile=/opt/shaloputy/.env
+Environment=ROOM_DATA=/var/lib/shaloputy
+Environment=PYTHONDONTWRITEBYTECODE=1
+StateDirectory=shaloputy
+StateDirectoryMode=0700
+ExecStart=/opt/shaloputy/.venv/bin/python hosting/server.py
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

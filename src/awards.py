@@ -3,14 +3,13 @@ from pathlib import Path
 from collections import Counter
 
 
-def _shelf():
- location=':memory:'
- if not os.getenv('PARTY_TEST'):
+def _shelf(location):
+ if location is None and not os.getenv('PARTY_TEST'):
   travelling=Path(sys.executable).parent/'Данные'
   folder=travelling if getattr(sys,'frozen',False) and travelling.is_dir() else Path(os.environ.get('LOCALAPPDATA',Path.home()))/'Shaloputy'
   folder.mkdir(exist_ok=True,parents=True)
   location=folder/'results.sqlite'
- db=sqlite3.connect(location,check_same_thread=False)
+ db=sqlite3.connect(location or ':memory:',check_same_thread=False)
  db.execute('''CREATE TABLE IF NOT EXISTS podium (
  match TEXT, played TEXT DEFAULT CURRENT_TIMESTAMP, mode TEXT,
  alias TEXT, nickname TEXT, avatar INTEGER, score INTEGER, victory INTEGER,
@@ -22,10 +21,10 @@ def member(key):
  return 'browser:'+hashlib.sha256(key.encode()).hexdigest()
 
 class Festival:
- def __init__(self):
+ def __init__(self,location=None):
   self.tally={};self.chart=[];self.saved=True;self.packs={};self.past=[]
   try:
-   self.archive=_shelf()
+   self.archive=_shelf(location)
    self.archive.execute('CREATE TABLE IF NOT EXISTS sets(tag TEXT PRIMARY KEY, cards TEXT)')
    self.packs={tag:json.loads(cards) for tag,cards in self.archive.execute('SELECT tag,cards FROM sets')}
    self._read()

@@ -28,7 +28,7 @@ from awards import Festival
 from trivia import section_counts
 from evening import Scrapbook,trophy,waiting
 from patches import updates
-festival=Festival()
+festival=Festival(globals().get('room_archive'))
 party_roll=Scrapbook()
 
 home=Path(__file__).parent
@@ -416,7 +416,7 @@ def booth(code):
  if code=='control.js':return send_file(home/'booth.js',max_age=0)
  if code=='studio.js':return send_file(home/'studio.js',max_age=0)
  if code!='preview' and (not re.fullmatch('[a-f0-9]{16}',code) or code+'.mp3' not in studio.NameToInfo):abort(404)
- if request.remote_addr!='127.0.0.1' or request.args.get('builtIn'):
+ if request.remote_addr!='127.0.0.1' or request.args.get('builtIn') or globals().get('room_archive'):
   if code=='preview':abort(403)
   return send_file(io.BytesIO(studio.read(code+'.mp3')),mimetype='audio/mpeg',max_age=0)
  folder=Path(sys.executable).parent if getattr(sys,'frozen',False) else home.parent
@@ -430,6 +430,8 @@ def club_client():return send_file(home/'spotlight.js',max_age=0)
 @app.get('/listen/<clip>')
 def listen(clip):
  if request.remote_addr!='127.0.0.1':abort(403)
+ return room_clip(clip)
+def room_clip(clip):
  with lock:
   if table.phase!='event' or table.kind!='jukebox' or table.stagecard.get('clip')!=clip:abort(404)
   track,title=table.trackfile,table.composition
@@ -472,10 +474,11 @@ def qr(slot):
  return send_file(img,mimetype='image/png',max_age=0)
 @app.post('/play')
 def play():
- global table,shared_slot,common_voice
  data=request.get_json()
+ return play_packet(data,request.remote_addr=='127.0.0.1' and data.get('host')==master)
+def play_packet(data,host):
+ global table,shared_slot,common_voice
  key=str(data.get('key',''))
- host=request.remote_addr=='127.0.0.1' and data.get('host')==master
  action=data.get('action')
  with lock:
   if host and type(data.get('commonVoice')) is bool:common_voice=data['commonVoice']

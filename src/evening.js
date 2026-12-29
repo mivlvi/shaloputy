@@ -50,7 +50,7 @@ function extrasBar(s){
  if(!s.me&&!s.host)return
  $('status').insertAdjacentHTML('beforeend',`<button class="ghost" id="seeRoll" onclick="openRoll()">📸 Альбом</button>
  ${s.room.reactions?`<details id="emojiMenu"><summary aria-label="Реакции">😊</summary><div>${s.me?cheers.map((v,i)=>`<button onclick="express(${i})">${v}</button>`).join(''):''}<label><input type="checkbox" ${muted?'checked':''} onchange="muted=this.checked;localStorage.softRoom=muted?'yes':'no';$('confettiRail').replaceChildren()"> Скрыть у меня</label></div></details>`:''}`)
- if(s.host&&s.phase==='lobby')root.insertAdjacentHTML('beforeend','<section id="releaseDesk" class="sheet center"></section>')
+ if(!online&&s.host&&s.phase==='lobby')root.insertAdjacentHTML('beforeend','<section id="releaseDesk" class="sheet center"></section>')
 }
 function express(i){
  $('emojiMenu').open=false
@@ -63,7 +63,7 @@ async function openRoll(offset=0){
  $('rollWall').textContent='Загружаем…'
  const serial=++reelCursor
  try{
-  const response=await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host,key,offset,action:'gallery'})})
+  const response=await fetch(roomPath+'/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host,key,offset,action:'gallery'})})
   const {cards,total}=await response.json()
   if(serial!==reelCursor||!box.open)return
   $('rollWall').innerHTML=cards.map((v,i)=>`<article class="sheet"><small>${esc(types[v.mode]?.[1])}</small><h3>${esc(v.who)}</h3>${v.pic?`<img class="art" src="${v.pic}"><a download="Shaloputy-${total-offset-i}.png" href="${v.pic}">↓ Скачать PNG</a>`:''}<p>${esc(v.line)}</p></article>`).join('')||'<p>После первой партии здесь появятся рисунки и результаты.</p>'
