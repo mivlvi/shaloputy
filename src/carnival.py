@@ -3,7 +3,7 @@ from collections import Counter
 import time
 from answers import folded
 from repertoire import Deck,shows,material
-from trivia import shelves,alternatives,take
+from trivia import shelves,alternatives,take,question_parts
 
 from pairs import HeadToHead,tabletop,attractions
 
@@ -319,7 +319,8 @@ class FestivalGames(Workshop,Spotlight,Midnight,HeadToHead):
    record=take(topic,s.seen);s.seen.add(record[0])
    target=record[1][0];options=[target,*alternatives(record)];shuffle(options)
    life_text=' · '.join(s.nick(k)+' ♥'+str(lives[k]) for k in active)
-   replies=yield from s.scene('choose',record[0],f'Волна {wave}/6 · '+life_text,picks=options,who=active)
+   caption,question=question_parts(topic,record)
+   replies=yield from s.scene('choose',question,f'Волна {wave}/6 · '+life_text,context=caption,picks=options,who=active)
    risk=set()
    for k in active:
     if k in replies and options[replies[k]]==target:s.pay(k,100,'hits')

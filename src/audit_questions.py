@@ -23,7 +23,7 @@ for subject, chapters in sections.items():
         screen.chapter = chapter
         for row in book:
             screen.item = row
-            for screen.kind in ('quiz', 'smart'):
+            for screen.kind in ('quiz', 'smart', 'bluff'):
                 rendered = Arena.public_question(screen, None)
                 assert chapter in rendered['subject']
                 inspect_card(rendered['question'], row[1], alternatives(row))
@@ -64,6 +64,17 @@ def dispatch(move, guest=False, **fields):
     assert 'error' not in snapshot, snapshot.get('error')
     return snapshot
 dispatch('join',True,name='Гость')
+from unittest.mock import patch
+topic,example=next((name,row) for name,rows in shelves.items() for row in rows if 'breathtaking' in row[0])
+bench.post('/play',json=dict(action='join',key='b'*32,name='Игрок'))
+with patch('carnival.choice',return_value=topic),patch('carnival.take',return_value=example):
+    dispatch('start',room=dict(party.room,mode='last'))
+    for player in (False,True):
+        panel=dispatch('state',player)['panel']
+        assert panel['title'].startswith('Со сцены E3') and ' · ' not in panel['title']
+        assert panel['context'].count('Люди и вирусные ролики')==1
+dispatch('reset')
+bench.post('/play',json=dict(action='leave',key='b'*32))
 for mode in ('quiz','party'):
     for manual in (False,True):
         room=dict(party.room,mode=mode,typed=manual,playlist=['quiz','bot'],untimed=True)

@@ -4,7 +4,7 @@
 
 Создано при поддержке канала **[Memes Hood](https://t.me/memhood)**.
 
-**Свой сервер на Ubuntu / Linux** · [Скачать архив](https://github.com/mivlvi/shaloputy/releases/download/hosting-1.0.0/Shaloputy-Hosting.tar.gz) · [Установка, админка и комнаты](hosting/README.md)
+**Свой сервер на Ubuntu / Linux** · [Скачать архив](https://github.com/mivlvi/shaloputy/releases/download/hosting-1.0.2/Shaloputy-Hosting.tar.gz) · [Установка, админка и комнаты](hosting/README.md)
 
 ## Скачать игру
 

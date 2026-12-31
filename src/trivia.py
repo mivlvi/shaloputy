@@ -255,6 +255,14 @@ section_counts={topic:{tag:len(pack) for tag,pack in groups.items()} for topic,g
 options=defaultdict(set)
 for group in shelves.values():
  for _,forms,bucket in group:options[bucket].add(forms[0])
+def question_parts(topic,record,chapter=''):
+ label,divider,line=record[0].partition(' · ')
+ if not chapter:
+  chapter=next((tag for tag,group in sections[topic].items() if record in group),'')
+ extra=label if divider and label.strip('«»')!=chapter else ''
+ caption=' · '.join(dict.fromkeys(filter(None,(topic,chapter,extra))))
+ return caption,line if divider else record[0]
+
 def alternatives(record,count=3):
  prompt,forms,bucket=record
  if prompt in decoys:

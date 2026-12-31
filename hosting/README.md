@@ -6,7 +6,7 @@
 
 Для Ubuntu рекомендуем Docker Engine с плагином Compose v2. Для настройки понадобятся Python 3 и OpenSSL. Команды установки выполняйте в каталоге проекта. Используйте учётную запись с доступом к Docker.
 
-[Скачайте архив хостинга](https://github.com/mivlvi/shaloputy/releases/download/hosting-1.0.0/Shaloputy-Hosting.tar.gz) и распакуйте в пустой каталог.
+[Скачайте архив хостинга](https://github.com/mivlvi/shaloputy/releases/download/hosting-1.0.2/Shaloputy-Hosting.tar.gz) и распакуйте в пустой каталог.
 
 ```bash
 tar -xzf Shaloputy-Hosting.tar.gz

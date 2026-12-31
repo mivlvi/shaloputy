@@ -1,6 +1,6 @@
 import random
 from collections import Counter
-from trivia import carousel,deal_quiz,sections,shelves,alternatives,take,options,collection,bluff_topics,decoys
+from trivia import question_parts,carousel,deal_quiz,sections,shelves,alternatives,take,options,collection,bluff_topics,decoys
 from afterhours import festival_reel,night_movies
 from answers import folded,accepted
 
@@ -146,11 +146,8 @@ class Arena(TallTales):
   view=dict(subject=s.subject+(' · '+s.chapter if s.chapter else ''),final=s.final,heat=len(s.completed),stake=s.stakes.get(key,0))
   if stage=='stake':return view
   view.update(prompt=s.item[0],menu=[] if stage=='invent' else s.menu)
-  if not s.personal and not s.film and s.kind in ('quiz','smart'):
-   label,divider,line=s.item[0].partition(' · ')
-   chapter=s.chapter or s.leaf or next((tag for tag,group in sections[s.subject].items() if s.item in group),'')
-   view['subject']=' · '.join(dict.fromkeys(filter(None,[s.subject,chapter,label if divider and label.strip('«»')!=chapter else ''])))
-   view['question']=line if divider else s.item[0]
+  if not s.personal and not s.film and s.subject in sections:
+   view['subject'],view['question']=question_parts(s.subject,s.item,s.chapter or s.leaf)
   if stage=='detect':view['blocked']=[i for i,v in enumerate(s.menu) if key in s.claims.get(v,[])]
   if stage=='explain':
    view.update(correct=s.item[1][0],results=s.out,authors=[dict(text=v,by=[s.people[k]['name'] for k in ks]) for v,ks in s.claims.items()])
