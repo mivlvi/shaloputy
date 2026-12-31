@@ -11,7 +11,7 @@
 | Компьютер | Скачать | Как запустить после распаковки |
 | --- | --- | --- |
 | Windows 10 или 11 | [x64](https://github.com/mivlvi/shaloputy/releases/latest/download/Shaloputy-Windows-x64.zip) | Откройте **Шалопуты.exe** |
-| Mac с чипом Apple M1 или новее | [Apple Silicon · 1.1.3](https://github.com/mivlvi/shaloputy/releases/download/v1.1.3/Shaloputy-macOS-arm64.zip) | Дважды нажмите **Запустить.command** |
+| Mac с чипом Apple M1 или новее | [Apple Silicon](https://github.com/mivlvi/shaloputy/releases/latest/download/Shaloputy-macOS-arm64.zip) | Дважды нажмите **Запустить.command** |
 | Mac с процессором Intel | [Intel](https://github.com/mivlvi/shaloputy/releases/latest/download/Shaloputy-macOS-x64.zip) | Дважды нажмите **Запустить.command** |
 | Linux | [x64](https://github.com/mivlvi/shaloputy/releases/latest/download/Shaloputy-Linux-x64.tar.gz) · [ARM64](https://github.com/mivlvi/shaloputy/releases/latest/download/Shaloputy-Linux-arm64.tar.gz) | Откройте терминал в папке игры и выполните `./Шалопуты` |
 
